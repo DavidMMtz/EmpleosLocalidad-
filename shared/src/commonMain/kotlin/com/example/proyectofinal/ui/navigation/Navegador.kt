@@ -14,6 +14,7 @@ sealed interface Pantalla {
     data object Splash : Pantalla
     data object SelectorRol : Pantalla
     data object Bienvenida : Pantalla
+    data object Acceso : Pantalla
     data class Login(val rol: Rol) : Pantalla
     data object Principal : Pantalla
     data class Detalle(val idNegocio: String) : Pantalla

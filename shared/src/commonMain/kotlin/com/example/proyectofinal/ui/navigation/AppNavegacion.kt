@@ -28,6 +28,7 @@ import com.example.proyectofinal.ui.components.EstadoVacio
 import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.components.PestanaCliente
 import com.example.proyectofinal.ui.components.PestanaNegocio
+import com.example.proyectofinal.ui.screens.AccesoScreen
 import com.example.proyectofinal.ui.screens.AjustesScreen
 import com.example.proyectofinal.ui.screens.BienvenidaScreen
 import com.example.proyectofinal.ui.screens.DetalleNegocioScreen
@@ -106,7 +107,14 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
     when (val p = navegador.actual) {
         Pantalla.Splash -> SplashScreen(onTerminar = { navegador.reiniciarEn(Pantalla.Bienvenida) })
 
-        Pantalla.Bienvenida -> BienvenidaScreen(onTerminar = { entrarComoInvitado() })
+        Pantalla.Bienvenida -> BienvenidaScreen(onTerminar = { navegador.reiniciarEn(Pantalla.Acceso) })
+
+        Pantalla.Acceso -> AccesoScreen(
+            onIniciarSesion = { navegador.ir(Pantalla.Login(Rol.CLIENTE)) },
+            onCrearCuenta = { navegador.ir(Pantalla.RegistroCliente) },
+            onNegocio = { navegador.ir(Pantalla.Login(Rol.NEGOCIO)) },
+            onInvitado = { entrarComoInvitado() }
+        )
 
         Pantalla.SelectorRol -> SelectorRolScreen(
             onElegirRol = { navegador.ir(Pantalla.Login(it)) },

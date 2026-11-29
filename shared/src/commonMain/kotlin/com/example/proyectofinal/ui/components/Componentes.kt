@@ -194,7 +194,7 @@ fun BarraBusqueda(valor: String, onCambio: (String) -> Unit, filtrosActivos: Int
             } else null,
             shape = CircleShape,
             textStyle = MaterialTheme.typography.bodyMedium,
-            colors = coloresCampo(borde = Color.Transparent)
+            colors = coloresCampo(fondo = Blanco)
         )
         Spacer(Modifier.width(10.dp))
         Box {
@@ -223,11 +223,11 @@ fun BarraBusqueda(valor: String, onCambio: (String) -> Unit, filtrosActivos: Int
 }
 
 @Composable
-fun coloresCampo(borde: Color = Borde) = OutlinedTextFieldDefaults.colors(
+fun coloresCampo(borde: Color = Color.Transparent, fondo: Color = Color(0xFFF1EDE8)) = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Terracota.t500,
     unfocusedBorderColor = borde,
-    focusedContainerColor = Blanco,
-    unfocusedContainerColor = Blanco,
+    focusedContainerColor = fondo,
+    unfocusedContainerColor = fondo,
     cursorColor = Terracota.t500,
     errorBorderColor = Terracota.t700
 )

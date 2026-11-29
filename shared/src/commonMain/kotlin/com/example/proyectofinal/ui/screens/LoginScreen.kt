@@ -47,6 +47,7 @@ import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
 import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import proyectofinal.shared.generated.resources.*
 
 /** Estado del formulario de login: lo que se escribe y los errores que regresa el caso de uso. */
@@ -84,49 +85,36 @@ fun LoginScreen(
     onRegistro: () -> Unit,
     onCambiarRol: () -> Unit
 ) {
-    Column(
-        Modifier.fillMaxSize().background(Crema).safeDrawingPadding().imePadding()
-            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onVolver) { Icono(Res.drawable.ic_atras, "Volver", Neutro.t500, Modifier.size(22.dp)) }
+    Column(Modifier.fillMaxSize().degradadoCalido().imePadding()) {
+        Box(Modifier.fillMaxWidth().height(190.dp).safeDrawingPadding()) {
+            IconButton(onClick = onVolver, modifier = Modifier.padding(8.dp)) {
+                Icono(Res.drawable.ic_atras, "Volver", Blanco, Modifier.size(22.dp))
+            }
+            Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Blanco), contentAlignment = Alignment.Center) {
+                    Icono(Res.drawable.ic_herramienta, null, Terracota.t500, Modifier.size(22.dp))
+                }
+                Spacer(Modifier.width(10.dp))
+                Text("Oficios Jiquilpan", style = MaterialTheme.typography.headlineSmall, color = Blanco)
+            }
         }
-
-        Spacer(Modifier.height(4.dp))
-        Row(
-            Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(Blanco).clickable(onClick = onCambiarRol)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                .background(Crema).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp)
         ) {
-            Box(Modifier.size(30.dp).clip(CircleShape).background(Terracota.t50), contentAlignment = Alignment.Center) {
-                Icono(Res.drawable.ic_usuario, null, Terracota.t500, Modifier.size(16.dp))
+            Text("¡Hola de nuevo!", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(6.dp))
+            Text(
+                if (estado.rol == Rol.CLIENTE) "Ingresa para contactar a los mejores oficios de tu comunidad."
+                else "Ingresa para administrar tus servicios, vacantes y reseñas.",
+                style = MaterialTheme.typography.bodyMedium, color = Neutro.t400, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable(onClick = onCambiarRol).padding(8.dp)) {
+                Text(if (estado.rol == Rol.CLIENTE) "Cuenta de cliente · " else "Cuenta de negocio · ", style = MaterialTheme.typography.labelMedium, color = Neutro.t400)
+                Text("Cambiar", style = MaterialTheme.typography.labelMedium, color = Terracota.t600)
             }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Iniciando como", style = MaterialTheme.typography.bodySmall, color = Neutro.t400)
-                Text(
-                    if (estado.rol == Rol.CLIENTE) "Busco servicios (cliente)" else "Tengo un negocio u oficio",
-                    style = MaterialTheme.typography.titleSmall, color = Neutro.t500
-                )
-            }
-            Text("Cambiar rol", style = MaterialTheme.typography.labelMedium, color = Terracota.t600)
-        }
-
-        Spacer(Modifier.height(28.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icono(Res.drawable.ic_herramienta, null, Terracota.t500, Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Oficios Jiquilpan", style = MaterialTheme.typography.titleSmall, color = Terracota.t600)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text("¡Hola de nuevo!", style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            if (estado.rol == Rol.CLIENTE)
-                "Ingresa a tu cuenta para contactar a los mejores plomeros, herreros y artesanos de nuestra comunidad."
-            else "Ingresa para administrar tus servicios, vacantes y reseñas.",
-            style = MaterialTheme.typography.bodyLarge, color = Neutro.t400
-        )
 
         Spacer(Modifier.height(24.dp))
         CampoTexto(
@@ -159,22 +147,6 @@ fun LoginScreen(
                 .clickable { estado.usarCuentaDemo() }.padding(horizontal = 10.dp, vertical = 8.dp)
         )
 
-        Spacer(Modifier.height(18.dp))
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Oliva.t50).padding(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Icono(Res.drawable.ic_verificado, null, Oliva.t500, Modifier.size(22.dp))
-            Spacer(Modifier.width(10.dp))
-            Column {
-                Text("Red segura de confianza", style = MaterialTheme.typography.titleSmall, color = Oliva.t800)
-                Text(
-                    "Los prestadores se registran con identificación y domicilio en Jiquilpan y zonas cercanas.",
-                    style = MaterialTheme.typography.bodySmall, color = Oliva.t700
-                )
-            }
-        }
-
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text("¿Aún no tienes cuenta? ", style = MaterialTheme.typography.bodyMedium, color = Neutro.t400)
@@ -183,5 +155,5 @@ fun LoginScreen(
                 modifier = Modifier.clickable(onClick = onRegistro).padding(vertical = 8.dp)
             )
         }
-    }
+    }    }
 }
