@@ -26,3 +26,10 @@ object Jiquilpan {
         return Punto(base.latitud + (abs(h % 15) - 7) * 0.0002, base.longitud + (abs((h / 15) % 15) - 7) * 0.0002)
     }
 }
+
+/** Ruta ya calculada: [puntos] en orden, [metros] y [segundos] totales. */
+data class Ruta(val puntos: List<Punto>, val metros: Double, val segundos: Double)
+
+/** True si el punto está a menos de ~50 km de Jiquilpan (un GPS lejano, como el de un emulador, no sirve de origen). */
+fun Punto.cercaDeJiquilpan(): Boolean =
+    abs(latitud - Jiquilpan.centro.latitud) < 0.45 && abs(longitud - Jiquilpan.centro.longitud) < 0.45
