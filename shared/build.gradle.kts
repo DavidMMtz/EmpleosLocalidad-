@@ -41,6 +41,7 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.maplibre.runtime.opengl)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
         }
@@ -51,8 +52,12 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
+            implementation(libs.maplibre.compose)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+        }
+        iosMain.dependencies {
+            implementation(libs.maplibre.runtime.metal)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
