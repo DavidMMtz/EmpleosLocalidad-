@@ -84,7 +84,7 @@ fun BienvenidaScreen(onTerminar: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
                 Text(
                     d.titulo, color = Blanco, textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 44.sp, lineHeight = 46.sp, fontWeight = FontWeight.ExtraBold)
+                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold)
                 )
                 Spacer(Modifier.height(14.dp))
                 Text(d.texto, style = MaterialTheme.typography.bodyLarge, color = Blanco.copy(alpha = 0.8f), textAlign = TextAlign.Center)

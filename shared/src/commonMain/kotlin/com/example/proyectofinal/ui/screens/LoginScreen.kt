@@ -42,6 +42,8 @@ import com.example.proyectofinal.domain.usecase.IniciarSesionUseCase
 import com.example.proyectofinal.ui.components.BotonPrincipal
 import com.example.proyectofinal.ui.components.CampoTexto
 import com.example.proyectofinal.ui.components.Icono
+import com.example.proyectofinal.ui.components.PantallaAuth
+import com.example.proyectofinal.ui.components.SelectorAuth
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
@@ -85,36 +87,21 @@ fun LoginScreen(
     onRegistro: () -> Unit,
     onCambiarRol: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize().degradadoCalido().imePadding()) {
-        Box(Modifier.fillMaxWidth().height(190.dp).safeDrawingPadding()) {
-            IconButton(onClick = onVolver, modifier = Modifier.padding(8.dp)) {
-                Icono(Res.drawable.ic_atras, "Volver", Blanco, Modifier.size(22.dp))
-            }
-            Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clip(CircleShape).background(Blanco), contentAlignment = Alignment.Center) {
-                    Icono(Res.drawable.ic_herramienta, null, Terracota.t500, Modifier.size(22.dp))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text("Oficios Jiquilpan", style = MaterialTheme.typography.headlineSmall, color = Blanco)
-            }
+    PantallaAuth(onVolver) {
+        SelectorAuth(esLogin = true, onLogin = {}, onRegistro = onRegistro)
+        Spacer(Modifier.height(20.dp))
+        Text("¡Hola de nuevo!", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(6.dp))
+        Text(
+            if (estado.rol == Rol.CLIENTE) "Ingresa para contactar a los mejores oficios de tu comunidad."
+            else "Ingresa para administrar tus servicios, vacantes y reseñas.",
+            style = MaterialTheme.typography.bodyMedium, color = Neutro.t400, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable(onClick = onCambiarRol).padding(8.dp)) {
+            Text(if (estado.rol == Rol.CLIENTE) "Cuenta de cliente · " else "Cuenta de negocio · ", style = MaterialTheme.typography.labelMedium, color = Neutro.t400)
+            Text("Cambiar", style = MaterialTheme.typography.labelMedium, color = Terracota.t600)
         }
-        Column(
-            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                .background(Crema).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp)
-        ) {
-            Text("¡Hola de nuevo!", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = Modifier.align(Alignment.CenterHorizontally))
-            Spacer(Modifier.height(6.dp))
-            Text(
-                if (estado.rol == Rol.CLIENTE) "Ingresa para contactar a los mejores oficios de tu comunidad."
-                else "Ingresa para administrar tus servicios, vacantes y reseñas.",
-                style = MaterialTheme.typography.bodyMedium, color = Neutro.t400, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(4.dp))
-            Row(Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable(onClick = onCambiarRol).padding(8.dp)) {
-                Text(if (estado.rol == Rol.CLIENTE) "Cuenta de cliente · " else "Cuenta de negocio · ", style = MaterialTheme.typography.labelMedium, color = Neutro.t400)
-                Text("Cambiar", style = MaterialTheme.typography.labelMedium, color = Terracota.t600)
-            }
 
         Spacer(Modifier.height(24.dp))
         CampoTexto(
@@ -146,14 +133,5 @@ fun LoginScreen(
             modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(8.dp))
                 .clickable { estado.usarCuentaDemo() }.padding(horizontal = 10.dp, vertical = 8.dp)
         )
-
-        Spacer(Modifier.height(20.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text("¿Aún no tienes cuenta? ", style = MaterialTheme.typography.bodyMedium, color = Neutro.t400)
-            Text(
-                "Regístrate aquí", style = MaterialTheme.typography.labelMedium, color = Terracota.t600,
-                modifier = Modifier.clickable(onClick = onRegistro).padding(vertical = 8.dp)
-            )
-        }
-    }    }
+    }
 }

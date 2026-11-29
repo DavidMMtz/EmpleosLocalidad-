@@ -56,7 +56,7 @@ fun AccesoScreen(
             Text(
                 "ENCUENTRA.\nCONTACTA.\nCONTRATA.", color = Blanco, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.displaySmall.copy(fontSize = 44.sp, lineHeight = 46.sp, fontWeight = FontWeight.ExtraBold)
+                style = MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold)
             )
             Spacer(Modifier.height(14.dp))
             Text(
