@@ -51,7 +51,7 @@ fun TarjetaNegocio(
         onClick = onAbrir,
         shape = MaterialTheme.shapes.medium,
         color = Blanco,
-        border = BorderStroke(1.dp, Borde),
+        shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(12.dp)) {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,9 +24,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -38,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -63,7 +63,7 @@ fun Icono(recurso: DrawableResource, descripcion: String?, tinte: Color, modifie
     Icon(painterResource(recurso), contentDescription = descripcion, tint = tinte, modifier = modifier)
 }
 
-/** Botón principal terracota de ancho completo ("Iniciar sesión", "Ver resultados"). */
+/** Botón principal (píldora oscura) de ancho completo ("Iniciar sesión", "Ver resultados"). */
 @Composable
 fun BotonPrincipal(
     texto: String,
@@ -75,9 +75,12 @@ fun BotonPrincipal(
     Button(
         onClick = onClick,
         enabled = habilitado,
-        modifier = modifier.fillMaxWidth().height(52.dp),
-        shape = MaterialTheme.shapes.small,
-        colors = ButtonDefaults.buttonColors(containerColor = Terracota.t500, contentColor = Blanco)
+        modifier = modifier.fillMaxWidth().height(54.dp),
+        shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Neutro.t500, contentColor = Blanco,
+            disabledContainerColor = Neutro.t100, disabledContentColor = Neutro.t300
+        )
     ) {
         Text(texto, style = MaterialTheme.typography.labelLarge)
         if (iconoFinal != null) {
@@ -90,11 +93,11 @@ fun BotonPrincipal(
 /** Botón pequeño de las tarjetas: "Llamar" (terracota) o "Mensaje" (verde claro). */
 @Composable
 fun BotonContacto(texto: String, icono: DrawableResource, principal: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val fondo = if (principal) Terracota.t500 else Oliva.t100
+    val fondo = if (principal) Neutro.t500 else Oliva.t100
     val tinta = if (principal) Blanco else Oliva.t700
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(CircleShape)
             .background(fondo)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -124,13 +127,13 @@ fun Etiqueta(texto: String, fondo: Color, tinta: Color, icono: DrawableResource?
 /** Chip de categoría de la fila horizontal de Explorar. */
 @Composable
 fun ChipCategoria(texto: String, icono: DrawableResource?, seleccionado: Boolean, onClick: () -> Unit) {
-    val fondo = if (seleccionado) Terracota.t500 else Terracota.t50
-    val tinta = if (seleccionado) Blanco else Terracota.t700
+    val fondo = if (seleccionado) Terracota.t500 else Blanco
+    val tinta = if (seleccionado) Blanco else Neutro.t500
     Row(
         modifier = Modifier
+            .shadow(if (seleccionado) 0.dp else 3.dp, CircleShape)
             .clip(CircleShape)
             .background(fondo)
-            .border(1.dp, if (seleccionado) Terracota.t500 else Terracota.t100, CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -168,10 +171,10 @@ fun Estrellas(promedio: Double, total: Int, conTexto: Boolean = true) {
 @Composable
 fun FotoNegocio(categoria: Categoria, modifier: Modifier, tamanoIcono: Int = 34) {
     Box(
-        modifier = modifier.background(Terracota.t100),
+        modifier = modifier.degradadoCalido(),
         contentAlignment = Alignment.Center
     ) {
-        Icono(categoria.icono(), categoria.nombreVisible, Terracota.t400, Modifier.size(tamanoIcono.dp))
+        Icono(categoria.icono(), categoria.nombreVisible, Blanco.copy(alpha = 0.9f), Modifier.size(tamanoIcono.dp))
     }
 }
 
@@ -182,25 +185,25 @@ fun BarraBusqueda(valor: String, onCambio: (String) -> Unit, filtrosActivos: Int
         OutlinedTextField(
             value = valor,
             onValueChange = onCambio,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).shadow(6.dp, CircleShape),
             singleLine = true,
             placeholder = { Text("Busca carpintero, fontanero, electricista…", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icono(Res.drawable.ic_buscar, null, Neutro.t300) },
             trailingIcon = if (valor.isNotEmpty()) {
                 { IconButton(onClick = { onCambio("") }) { Icono(Res.drawable.ic_cerrar, "Borrar búsqueda", Neutro.t300, Modifier.size(18.dp)) } }
             } else null,
-            shape = MaterialTheme.shapes.small,
+            shape = CircleShape,
             textStyle = MaterialTheme.typography.bodyMedium,
-            colors = coloresCampo()
+            colors = coloresCampo(borde = Color.Transparent)
         )
         Spacer(Modifier.width(10.dp))
         Box {
             Surface(
                 onClick = onFiltros,
-                shape = MaterialTheme.shapes.small,
+                shape = CircleShape,
                 color = if (filtrosActivos > 0) Terracota.t500 else Blanco,
-                border = BorderStroke(1.dp, if (filtrosActivos > 0) Terracota.t500 else Borde),
-                modifier = Modifier.size(52.dp)
+                shadowElevation = 6.dp,
+                modifier = Modifier.size(56.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icono(Res.drawable.ic_filtros, "Filtros", if (filtrosActivos > 0) Blanco else Neutro.t500, Modifier.size(22.dp))
@@ -220,9 +223,9 @@ fun BarraBusqueda(valor: String, onCambio: (String) -> Unit, filtrosActivos: Int
 }
 
 @Composable
-fun coloresCampo() = OutlinedTextFieldDefaults.colors(
+fun coloresCampo(borde: Color = Borde) = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Terracota.t500,
-    unfocusedBorderColor = Borde,
+    unfocusedBorderColor = borde,
     focusedContainerColor = Blanco,
     unfocusedContainerColor = Blanco,
     cursorColor = Terracota.t500,
@@ -282,25 +285,43 @@ enum class PestanaCliente(val titulo: String, val icono: DrawableResource) {
     AJUSTES("Ajustes", Res.drawable.ic_ajustes)
 }
 
+/** Barra inferior flotante en píldora: la pestaña activa muestra su nombre sobre un tono terracota. */
 @Composable
-fun BarraInferior(actual: PestanaCliente, onSeleccion: (PestanaCliente) -> Unit) {
-    NavigationBar(containerColor = Blanco, tonalElevation = 0.dp) {
-        PestanaCliente.entries.forEach { p ->
-            val activa = p == actual
-            NavigationBarItem(
-                selected = activa,
-                onClick = { onSeleccion(p) },
-                icon = { Icono(p.icono, null, if (activa) Terracota.t500 else Neutro.t300, Modifier.size(22.dp)) },
-                label = { Text(p.titulo, style = MaterialTheme.typography.labelSmall) },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Terracota.t50,
-                    selectedTextColor = Terracota.t500,
-                    unselectedTextColor = Neutro.t300
-                )
-            )
+fun <T> BarraFlotante(
+    pestanas: List<T>,
+    actual: T,
+    icono: (T) -> DrawableResource,
+    titulo: (T) -> String,
+    onSeleccion: (T) -> Unit
+) {
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(32.dp)).clip(RoundedCornerShape(32.dp))
+                .background(Blanco).padding(6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            pestanas.forEach { p ->
+                val activa = p == actual
+                Row(
+                    Modifier.clip(CircleShape).background(if (activa) Terracota.t50 else Color.Transparent)
+                        .clickable { onSeleccion(p) }.padding(horizontal = 16.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icono(icono(p), if (activa) null else titulo(p), if (activa) Terracota.t600 else Neutro.t300, Modifier.size(22.dp))
+                    if (activa) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(titulo(p), style = MaterialTheme.typography.labelMedium, color = Terracota.t600, maxLines = 1)
+                    }
+                }
+            }
         }
     }
 }
+
+@Composable
+fun BarraInferior(actual: PestanaCliente, onSeleccion: (PestanaCliente) -> Unit) =
+    BarraFlotante(PestanaCliente.entries, actual, { it.icono }, { it.titulo }, onSeleccion)
 
 /** Estado vacío: dice qué pasó y qué hacer, con una acción opcional. */
 @Composable

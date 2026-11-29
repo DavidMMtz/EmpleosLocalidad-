@@ -19,9 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -208,21 +205,5 @@ enum class PestanaNegocio(val titulo: String, val icono: DrawableResource) {
 }
 
 @Composable
-fun BarraInferiorNegocio(actual: PestanaNegocio, onSeleccion: (PestanaNegocio) -> Unit) {
-    NavigationBar(containerColor = Blanco, tonalElevation = 0.dp) {
-        PestanaNegocio.entries.forEach { p ->
-            val activa = p == actual
-            NavigationBarItem(
-                selected = activa,
-                onClick = { onSeleccion(p) },
-                icon = { Icono(p.icono, null, if (activa) Terracota.t500 else Neutro.t300, Modifier.size(22.dp)) },
-                label = { Text(p.titulo, style = MaterialTheme.typography.labelSmall) },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Terracota.t50,
-                    selectedTextColor = Terracota.t500,
-                    unselectedTextColor = Neutro.t300
-                )
-            )
-        }
-    }
-}
+fun BarraInferiorNegocio(actual: PestanaNegocio, onSeleccion: (PestanaNegocio) -> Unit) =
+    BarraFlotante(PestanaNegocio.entries, actual, { it.icono }, { it.titulo }, onSeleccion)

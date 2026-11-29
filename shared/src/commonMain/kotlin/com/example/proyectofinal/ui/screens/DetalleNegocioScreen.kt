@@ -115,7 +115,7 @@ fun DetalleNegocioScreen(
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = Blanco,
-                    border = BorderStroke(1.dp, Borde),
+                    shadowElevation = 4.dp,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).offset(y = (-28).dp)
                 ) {
                     Column(Modifier.padding(18.dp)) {
@@ -261,7 +261,7 @@ private fun AccionContacto(
 @Composable
 private fun Tarjeta(contenido: @Composable () -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.medium, color = Blanco, border = BorderStroke(1.dp, Borde),
+        shape = MaterialTheme.shapes.medium, color = Blanco, shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
     ) { Box(Modifier.padding(16.dp)) { contenido() } }
 }

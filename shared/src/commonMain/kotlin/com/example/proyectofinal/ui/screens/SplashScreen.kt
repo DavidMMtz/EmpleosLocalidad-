@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import kotlinx.coroutines.delay
 import proyectofinal.shared.generated.resources.*
 
@@ -48,7 +49,7 @@ fun SplashScreen(onTerminar: () -> Unit) {
         onTerminar()
     }
     Box(
-        Modifier.fillMaxSize().background(Terracota.t500).safeDrawingPadding(),
+        Modifier.fillMaxSize().degradadoCalido().safeDrawingPadding(),
         contentAlignment = Alignment.Center
     ) {
         Column(

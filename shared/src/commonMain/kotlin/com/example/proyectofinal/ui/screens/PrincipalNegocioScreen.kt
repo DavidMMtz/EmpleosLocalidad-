@@ -66,6 +66,7 @@ import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
 import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import kotlinx.coroutines.launch
 import proyectofinal.shared.generated.resources.*
 
@@ -140,9 +141,9 @@ fun PrincipalNegocioScreen(
 private fun BotonFlotante(texto: String, onClick: () -> Unit) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        containerColor = Terracota.t500,
+        containerColor = Neutro.t500,
         contentColor = Blanco,
-        shape = RoundedCornerShape(16.dp),
+        shape = CircleShape,
         icon = { Icono(Res.drawable.ic_mas, null, Blanco, Modifier.size(20.dp)) },
         text = { Text(texto, style = MaterialTheme.typography.labelLarge) }
     )
@@ -170,20 +171,22 @@ private fun PanelContenido(
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).degradadoCalido().padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Hola, ${usuario.nombre.substringBefore(' ')}", style = MaterialTheme.typography.bodyMedium, color = Neutro.t400)
-                    Text(negocio.nombre, style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
+                    Text("Hola, ${usuario.nombre.substringBefore(' ')}", style = MaterialTheme.typography.bodyMedium, color = Terracota.t100)
+                    Text(negocio.nombre, style = MaterialTheme.typography.displaySmall, color = Blanco)
                     Spacer(Modifier.height(6.dp))
                     Etiqueta(
                         if (abierto) "Abierto ahora" else "Cerrado ahora",
-                        if (abierto) Oliva.t100 else Neutro.t50,
-                        if (abierto) Oliva.t700 else Neutro.t400,
+                        Blanco, if (abierto) Oliva.t700 else Neutro.t400,
                         Res.drawable.ic_reloj
                     )
                 }
-                Box(Modifier.size(52.dp).clip(CircleShape).background(Terracota.t100), contentAlignment = Alignment.Center) {
-                    Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.headlineSmall, color = Terracota.t700)
+                Box(Modifier.size(52.dp).clip(CircleShape).background(Blanco.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                    Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.headlineSmall, color = Blanco)
                 }
             }
         }
@@ -218,7 +221,7 @@ private fun PanelContenido(
                 onClick = { onVerPerfil(negocio.id) },
                 shape = MaterialTheme.shapes.small,
                 color = Blanco,
-                border = BorderStroke(1.dp, Borde),
+                shadowElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -285,7 +288,7 @@ private fun Metrica(valor: String, etiqueta: String, modifier: Modifier, onClick
 
 @Composable
 private fun Tarjeta(contenido: @Composable () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.medium, color = Blanco, border = BorderStroke(1.dp, Borde), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = Blanco, shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
         Box(Modifier.padding(16.dp)) { contenido() }
     }
 }

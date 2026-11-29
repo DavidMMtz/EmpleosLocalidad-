@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -59,6 +61,7 @@ import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
 import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import kotlinx.coroutines.launch
 import proyectofinal.shared.generated.resources.*
 
@@ -88,22 +91,23 @@ fun PrincipalScreen(
 
     Scaffold(
         containerColor = Crema,
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = { BarraInferior(pestana, onPestana) },
         floatingActionButton = {
             if (pestana == PestanaCliente.EXPLORAR && sesion.usuario == null) {
                 ExtendedFloatingActionButton(
                     onClick = onOfrecerServicio,
-                    containerColor = Terracota.t600,
+                    containerColor = Neutro.t500,
                     contentColor = Blanco,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CircleShape,
                     icon = { Icono(Res.drawable.ic_herramienta, null, Blanco, Modifier.size(18.dp)) },
                     text = { Text("Ofrecer servicio", style = MaterialTheme.typography.labelLarge) }
                 )
             }
         }
     ) { relleno ->
-        Box(Modifier.fillMaxSize().padding(relleno)) {
+        Box(Modifier.fillMaxSize().padding(relleno).then(if (pestana == PestanaCliente.EXPLORAR) Modifier else Modifier.statusBarsPadding())) {
             when (pestana) {
                 PestanaCliente.EXPLORAR -> ExplorarContenido(
                     estado = explorar,
@@ -159,42 +163,47 @@ private fun ExplorarContenido(
     onFiltros: () -> Unit
 ) {
     val resultados = estado.resultados
+    val lado = Modifier.padding(horizontal = 20.dp)
     LazyColumn(
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Terracota.t500), contentAlignment = Alignment.Center) {
-                    Icono(Res.drawable.ic_herramienta, null, Blanco, Modifier.size(18.dp))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text("Explorar", style = MaterialTheme.typography.titleLarge, color = Neutro.t500, modifier = Modifier.weight(1f))
-                Box(Modifier.size(34.dp).clip(CircleShape).background(Terracota.t100), contentAlignment = Alignment.Center) {
-                    if (usuario != null) {
-                        Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.titleSmall, color = Terracota.t700)
-                    } else {
-                        Icono(Res.drawable.ic_usuario, "Invitado", Terracota.t600, Modifier.size(18.dp))
+            // Cabecera: degradado cálido con saludo y búsqueda, como en el boceto de referencia
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                    .degradadoCalido().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icono(Res.drawable.ic_ubicacion, null, Blanco, Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Jiquilpan de Juárez, Mich.", style = MaterialTheme.typography.labelMedium, color = Terracota.t100, modifier = Modifier.weight(1f))
+                    Box(Modifier.size(38.dp).clip(CircleShape).background(Blanco.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                        if (usuario != null) {
+                            Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.titleSmall, color = Blanco)
+                        } else {
+                            Icono(Res.drawable.ic_usuario, "Invitado", Blanco, Modifier.size(18.dp))
+                        }
                     }
                 }
+                Spacer(Modifier.height(20.dp))
+                Text("Bienvenido de vuelta", style = MaterialTheme.typography.bodyLarge, color = Terracota.t100)
+                Text(
+                    usuario?.let { "${it.nombre.substringBefore(' ')}, ¿qué necesitas hoy?" } ?: "¿Qué necesitas hoy?",
+                    style = MaterialTheme.typography.displaySmall, color = Blanco
+                )
+                Spacer(Modifier.height(18.dp))
+                BarraBusqueda(estado.texto, { estado.texto = it }, estado.filtrosActivos, onFiltros)
             }
         }
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icono(Res.drawable.ic_ubicacion, null, Terracota.t500, Modifier.size(14.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("Jiquilpan de Juárez, Mich.", style = MaterialTheme.typography.labelMedium, color = Neutro.t400)
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                usuario?.let { "Hola, ${it.nombre.substringBefore(' ')}. ¿Qué necesitas hoy?" } ?: "Hola, ¿qué necesitas hoy?",
-                style = MaterialTheme.typography.displaySmall, color = Neutro.t500
-            )
-        }
-        item { BarraBusqueda(estado.texto, { estado.texto = it }, estado.filtrosActivos, onFiltros) }
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Servicios", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = lado)
+            Spacer(Modifier.height(10.dp))
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp)
+            ) {
                 item { ChipCategoria("Todos", null, estado.filtros.categorias.isEmpty()) { estado.elegirCategoria(null) } }
                 items(Categoria.entries) { cat ->
                     ChipCategoria(cat.nombreVisible, cat.icono(), estado.categoriaRapida == cat) {
@@ -205,7 +214,7 @@ private fun ExplorarContenido(
         }
         item {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Oliva.t50).padding(12.dp),
+                lado.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Oliva.t50).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icono(Res.drawable.ic_verificado, null, Oliva.t500, Modifier.size(20.dp))
@@ -216,7 +225,7 @@ private fun ExplorarContenido(
                 }
             }
         }
-        item { EncabezadoLista(estado, resultados.size) }
+        item { Box(lado) { EncabezadoLista(estado, resultados.size) } }
         if (resultados.isEmpty()) {
             item {
                 EstadoVacio(
@@ -229,15 +238,17 @@ private fun ExplorarContenido(
             }
         } else {
             items(resultados, key = { it.negocio.id }) { r ->
-                TarjetaNegocio(
-                    resumen = r,
-                    abierto = estado.abierto(r),
-                    esFavorito = r.negocio.id in favoritos,
-                    onAbrir = { onAbrir(r.negocio.id) },
-                    onFavorito = { onFavorito(r.negocio.id) },
-                    onMensaje = { onMensaje(r.negocio) },
-                    onLlamar = { onLlamar(r.negocio) }
-                )
+                Box(lado) {
+                    TarjetaNegocio(
+                        resumen = r,
+                        abierto = estado.abierto(r),
+                        esFavorito = r.negocio.id in favoritos,
+                        onAbrir = { onAbrir(r.negocio.id) },
+                        onFavorito = { onFavorito(r.negocio.id) },
+                        onMensaje = { onMensaje(r.negocio) },
+                        onLlamar = { onLlamar(r.negocio) }
+                    )
+                }
             }
         }
     }

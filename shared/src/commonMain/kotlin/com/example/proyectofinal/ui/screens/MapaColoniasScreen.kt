@@ -104,7 +104,7 @@ fun MapaColoniasContenido(
 private fun FilaNegocio(r: NegocioResumen, onAbrir: () -> Unit, onComoLlegar: () -> Unit) {
     Surface(
         onClick = onAbrir, shape = MaterialTheme.shapes.medium, color = Blanco,
-        border = BorderStroke(1.dp, Borde), modifier = Modifier.fillMaxWidth()
+        shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth()
     ) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             FotoNegocio(r.negocio.categoria, Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)), tamanoIcono = 24)
