@@ -6,6 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.draw.shadow
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -93,7 +98,7 @@ fun CampoArea(
             modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
             placeholder = { Text(placeholder) },
             isError = error != null,
-            shape = MaterialTheme.shapes.small,
+            shape = RoundedCornerShape(20.dp),
             textStyle = MaterialTheme.typography.bodyLarge,
             colors = coloresCampo()
         )
@@ -120,7 +125,7 @@ fun CampoPrecio(etiqueta: String, valor: String, onCambio: (String) -> Unit, err
             prefix = { Text("$ ", color = Neutro.t400) },
             suffix = { Text("MXN", color = Neutro.t400) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = MaterialTheme.shapes.small,
+            shape = CircleShape,
             textStyle = MaterialTheme.typography.bodyLarge,
             colors = coloresCampo()
         )
@@ -207,3 +212,46 @@ enum class PestanaNegocio(val titulo: String, val icono: DrawableResource) {
 @Composable
 fun BarraInferiorNegocio(actual: PestanaNegocio, onSeleccion: (PestanaNegocio) -> Unit) =
     BarraFlotante(PestanaNegocio.entries, actual, { it.icono }, { it.titulo }, onSeleccion)
+
+/** Cabecera de formularios de oferta: degradado, botón volver blanco y título con una línea de contexto. */
+@Composable
+fun CabeceraFormulario(titulo: String, subtitulo: String, onVolver: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+            .degradadoCalido().statusBarsPadding().padding(start = 12.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onVolver, modifier = Modifier.size(44.dp).clip(CircleShape).background(Blanco)) {
+            Icono(Res.drawable.ic_atras, "Volver", Neutro.t500, Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(titulo, style = MaterialTheme.typography.headlineSmall, color = Blanco)
+            Text(subtitulo, style = MaterialTheme.typography.bodySmall, color = Terracota.t100)
+        }
+    }
+}
+
+/** Tarjeta que agrupa los campos de un tema del formulario, con su título e icono. */
+@Composable
+fun SeccionFormulario(titulo: String, icono: DrawableResource, contenido: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Blanco).padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(Terracota.t50), contentAlignment = Alignment.Center) {
+                Icono(icono, null, Terracota.t600, Modifier.size(17.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(titulo, style = MaterialTheme.typography.titleLarge, color = Neutro.t500)
+        }
+        Spacer(Modifier.height(14.dp))
+        contenido()
+    }
+}
+
+/** Barra inferior fija con la acción principal del formulario. */
+@Composable
+fun BarraAccion(contenido: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().shadow(12.dp).background(Blanco).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        contenido()
+    }
+}

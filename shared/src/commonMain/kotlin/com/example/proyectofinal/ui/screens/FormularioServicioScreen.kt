@@ -30,7 +30,9 @@ import com.example.proyectofinal.ui.components.BotonPrincipal
 import com.example.proyectofinal.ui.components.CampoArea
 import com.example.proyectofinal.ui.components.CampoPrecio
 import com.example.proyectofinal.ui.components.CampoTexto
-import com.example.proyectofinal.ui.components.EncabezadoPantalla
+import com.example.proyectofinal.ui.components.BarraAccion
+import com.example.proyectofinal.ui.components.CabeceraFormulario
+import com.example.proyectofinal.ui.components.SeccionFormulario
 import com.example.proyectofinal.ui.components.OpcionPastilla
 import com.example.proyectofinal.ui.components.TituloCampo
 import com.example.proyectofinal.ui.theme.Crema
@@ -69,41 +71,43 @@ class FormularioServicioEstado(
 /** Nuevo / editar servicio (boceto 04 · "Nuevo Servicio"). */
 @Composable
 fun FormularioServicioScreen(estado: FormularioServicioEstado, onVolver: () -> Unit, onGuardado: (String) -> Unit) {
-    Column(Modifier.fillMaxSize().background(Crema).safeDrawingPadding().imePadding()) {
-        EncabezadoPantalla(if (estado.existente == null) "Nuevo servicio" else "Editar servicio", onVolver)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
-            Aviso(Res.drawable.ic_info, "Precios claros, más clientes",
-                "Los vecinos contactan más a los negocios que muestran un precio aproximado.", verde = false)
-            Spacer(Modifier.height(20.dp))
-            CampoTexto("Nombre del servicio", estado.nombre, { estado.nombre = it },
-                "Ej. Restauración de comedores rústicos", Res.drawable.ic_herramienta, estado.errores[Campo.NOMBRE_SERVICIO])
-            Spacer(Modifier.height(16.dp))
-            CampoArea(
-                "Descripción", estado.descripcion, { estado.descripcion = it },
-                "Explica qué incluye el trabajo, materiales y tiempos estimados…",
-                maximo = 300, error = estado.errores[Campo.DESCRIPCION],
-                ayuda = "Menciona si llevas herramienta especializada o si el cliente compra los materiales."
-            )
-            Spacer(Modifier.height(16.dp))
-            TituloCampo("Modalidad de cobro")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OpcionPastilla("Desde (precio mínimo)", estado.esPrecioDesde) { estado.esPrecioDesde = true }
-                OpcionPastilla("Precio fijo", !estado.esPrecioDesde) { estado.esPrecioDesde = false }
+    Column(Modifier.fillMaxSize().background(Crema).imePadding()) {
+        CabeceraFormulario(
+            if (estado.existente == null) "Nuevo servicio" else "Editar servicio",
+            "Precios claros, más clientes", onVolver
+        )
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            SeccionFormulario("El servicio", Res.drawable.ic_herramienta) {
+                CampoTexto("Nombre del servicio", estado.nombre, { estado.nombre = it },
+                    "Ej. Restauración de comedores rústicos", Res.drawable.ic_herramienta, estado.errores[Campo.NOMBRE_SERVICIO])
+                Spacer(Modifier.height(16.dp))
+                CampoArea(
+                    "Descripción", estado.descripcion, { estado.descripcion = it },
+                    "Explica qué incluye el trabajo, materiales y tiempos estimados…",
+                    maximo = 300, error = estado.errores[Campo.DESCRIPCION],
+                    ayuda = "Menciona si llevas herramienta especializada o si el cliente compra los materiales."
+                )
             }
-            Spacer(Modifier.height(16.dp))
-            CampoPrecio("Precio aproximado", estado.precio, { estado.precio = it }, estado.errores[Campo.PRECIO], "350")
-            Text(
-                if (estado.esPrecioDesde) "Los clientes entienden que el costo final depende de medidas y material."
-                else "El cliente pagará exactamente este precio.",
-                style = MaterialTheme.typography.bodySmall, color = Neutro.t300, modifier = Modifier.padding(top = 4.dp)
-            )
-            estado.mensaje?.let {
-                Spacer(Modifier.height(12.dp))
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t700)
+            SeccionFormulario("Precio", Res.drawable.ic_documento) {
+                TituloCampo("Modalidad de cobro")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OpcionPastilla("Desde (precio mínimo)", estado.esPrecioDesde) { estado.esPrecioDesde = true }
+                    OpcionPastilla("Precio fijo", !estado.esPrecioDesde) { estado.esPrecioDesde = false }
+                }
+                Spacer(Modifier.height(16.dp))
+                CampoPrecio("Precio aproximado", estado.precio, { estado.precio = it }, estado.errores[Campo.PRECIO], "350")
+                Text(
+                    if (estado.esPrecioDesde) "Los clientes entienden que el costo final depende de medidas y material."
+                    else "El cliente pagará exactamente este precio.",
+                    style = MaterialTheme.typography.bodySmall, color = Neutro.t300, modifier = Modifier.padding(top = 4.dp)
+                )
             }
-            Spacer(Modifier.height(16.dp))
+            estado.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t700) }
         }
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+        BarraAccion {
             BotonPrincipal(
                 if (estado.existente == null) "Publicar servicio" else "Guardar cambios",
                 onClick = { estado.guardar()?.let(onGuardado) }

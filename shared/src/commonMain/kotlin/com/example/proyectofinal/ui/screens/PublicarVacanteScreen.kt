@@ -31,7 +31,9 @@ import com.example.proyectofinal.ui.components.BotonPrincipal
 import com.example.proyectofinal.ui.components.CampoArea
 import com.example.proyectofinal.ui.components.CampoPrecio
 import com.example.proyectofinal.ui.components.CampoTexto
-import com.example.proyectofinal.ui.components.EncabezadoPantalla
+import com.example.proyectofinal.ui.components.BarraAccion
+import com.example.proyectofinal.ui.components.CabeceraFormulario
+import com.example.proyectofinal.ui.components.SeccionFormulario
 import com.example.proyectofinal.ui.components.FilaSwitch
 import com.example.proyectofinal.ui.components.OpcionPastilla
 import com.example.proyectofinal.ui.components.TituloCampo
@@ -83,59 +85,52 @@ class PublicarVacanteEstado(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PublicarVacanteScreen(estado: PublicarVacanteEstado, onVolver: () -> Unit, onPublicada: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Crema).safeDrawingPadding().imePadding()) {
-        EncabezadoPantalla("Publicar vacante", onVolver)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
-            Text("Atrae talento de confianza", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500)
-            Text(
-                "Publica lo que necesita tu oficio. Los vecinos interesados te escribirán por WhatsApp.",
-                style = MaterialTheme.typography.bodyMedium, color = Neutro.t400
-            )
-            Spacer(Modifier.height(20.dp))
-            CampoTexto("Puesto", estado.puesto, { estado.puesto = it }, "Ej. Ayudante de carpintería",
-                Res.drawable.ic_maletin, estado.errores[Campo.PUESTO])
-            Text("Sé específico con el nivel: aprendiz, oficial o maestro.", style = MaterialTheme.typography.bodySmall,
-                color = Neutro.t300, modifier = Modifier.padding(top = 4.dp))
-            Spacer(Modifier.height(16.dp))
-            CampoArea("Descripción del empleo", estado.descripcion, { estado.descripcion = it },
-                "Qué hará la persona día a día…", maximo = 500, error = estado.errores[Campo.DESCRIPCION])
-            Spacer(Modifier.height(16.dp))
-            CampoTexto("Horario y jornada", estado.horario, { estado.horario = it }, "Días y horas de entrada y salida",
-                Res.drawable.ic_reloj, null)
-            Spacer(Modifier.height(8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Lunes a viernes, 9:00 a 18:00", "Medio tiempo", "Fines de semana").forEach { op ->
-                    OpcionPastilla(op, estado.horario == op) { estado.horario = op }
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            TituloCampo("Sueldo")
-            FilaSwitch("Sueldo a tratar", "Se acuerda en la entrevista", estado.sueldoATratar) { estado.sueldoATratar = it }
-            if (!estado.sueldoATratar) {
-                Spacer(Modifier.height(10.dp))
-                CampoPrecio("Sueldo aproximado", estado.sueldo, { estado.sueldo = it }, estado.errores[Campo.SUELDO], "2500")
-                Text("Aclara en la descripción si es semanal o quincenal.", style = MaterialTheme.typography.bodySmall,
+    Column(Modifier.fillMaxSize().background(Crema).imePadding()) {
+        CabeceraFormulario("Publicar vacante", "Los vecinos interesados te escribirán por WhatsApp", onVolver)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            SeccionFormulario("El puesto", Res.drawable.ic_maletin) {
+                CampoTexto("Puesto", estado.puesto, { estado.puesto = it }, "Ej. Ayudante de carpintería",
+                    Res.drawable.ic_maletin, estado.errores[Campo.PUESTO])
+                Text("Sé específico con el nivel: aprendiz, oficial o maestro.", style = MaterialTheme.typography.bodySmall,
                     color = Neutro.t300, modifier = Modifier.padding(top = 4.dp))
+                Spacer(Modifier.height(16.dp))
+                CampoArea("Descripción del empleo", estado.descripcion, { estado.descripcion = it },
+                    "Qué hará la persona día a día…", maximo = 500, error = estado.errores[Campo.DESCRIPCION])
             }
-            Spacer(Modifier.height(20.dp))
-            CampoArea("Requisitos", estado.requisitos, { estado.requisitos = it },
-                "Un requisito por renglón", maximo = 300)
-            Spacer(Modifier.height(8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Mayor de edad", "Puntualidad", "Experiencia de 1 año", "Herramienta propia").forEach { req ->
-                    OpcionPastilla("+ $req", false) { estado.agregarRequisito(req) }
+            SeccionFormulario("Horario", Res.drawable.ic_reloj) {
+                CampoTexto("Horario y jornada", estado.horario, { estado.horario = it }, "Días y horas de entrada y salida",
+                    Res.drawable.ic_reloj, null)
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Lunes a viernes, 9:00 a 18:00", "Medio tiempo", "Fines de semana").forEach { op ->
+                        OpcionPastilla(op, estado.horario == op) { estado.horario = op }
+                    }
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            Aviso(Res.drawable.ic_ubicacion, "Lugar de trabajo", "${estado.negocio.nombre} · ${estado.negocio.direccion}")
-            estado.mensaje?.let {
-                Spacer(Modifier.height(12.dp))
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t700)
+            SeccionFormulario("Sueldo", Res.drawable.ic_documento) {
+                FilaSwitch("Sueldo a tratar", "Se acuerda en la entrevista", estado.sueldoATratar) { estado.sueldoATratar = it }
+                if (!estado.sueldoATratar) {
+                    Spacer(Modifier.height(12.dp))
+                    CampoPrecio("Sueldo aproximado", estado.sueldo, { estado.sueldo = it }, estado.errores[Campo.SUELDO], "2500")
+                    Text("Aclara en la descripción si es semanal o quincenal.", style = MaterialTheme.typography.bodySmall,
+                        color = Neutro.t300, modifier = Modifier.padding(top = 4.dp))
+                }
             }
-            Spacer(Modifier.height(16.dp))
+            SeccionFormulario("Requisitos", Res.drawable.ic_check) {
+                CampoArea("Requisitos", estado.requisitos, { estado.requisitos = it }, "Un requisito por renglón", maximo = 300)
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Mayor de edad", "Puntualidad", "Experiencia de 1 año", "Herramienta propia").forEach { req ->
+                        OpcionPastilla("+ $req", false) { estado.agregarRequisito(req) }
+                    }
+                }
+            }
+            Aviso(Res.drawable.ic_ubicacion, "Lugar de trabajo", "${estado.negocio.nombre} · ${estado.negocio.direccion}")
+            estado.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t700) }
         }
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-            BotonPrincipal("Publicar vacante", onClick = { if (estado.publicar()) onPublicada() })
-        }
+        BarraAccion { BotonPrincipal("Publicar vacante", onClick = { if (estado.publicar()) onPublicada() }) }
     }
 }
