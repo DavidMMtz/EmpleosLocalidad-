@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.example.proyectofinal.domain.model.Rol
 import com.example.proyectofinal.domain.model.Usuario
 import com.example.proyectofinal.ui.components.BotonPrincipal
+import com.example.proyectofinal.ui.components.CabeceraPantalla
 import com.example.proyectofinal.ui.components.Etiqueta
 import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.components.formatearTelefono
@@ -67,9 +68,10 @@ fun AjustesScreen(
 ) {
     var dialogo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
-        Text("Ajustes", style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
-        Spacer(Modifier.height(16.dp))
+    Column(Modifier.fillMaxSize()) {
+    CabeceraPantalla("Ajustes")
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp)) {
+        Spacer(Modifier.height(4.dp))
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Terracota.t50).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -149,6 +151,7 @@ fun AjustesScreen(
             style = MaterialTheme.typography.bodySmall, color = Neutro.t300,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
+    }
     }
 
     dialogo?.let { (titulo, texto) ->

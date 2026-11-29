@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -368,3 +369,36 @@ fun Punto() {
 
 /** Fila de espaciado reutilizable para listas con Arrangement. */
 val Espaciado8 = Arrangement.spacedBy(8.dp)
+
+/** Cabecera de pestaña: degradado con título centrado, igual en Favoritos, Mapa y Ajustes. */
+@Composable
+fun CabeceraPantalla(titulo: String, subtitulo: String? = null) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+            .degradadoCalido().statusBarsPadding().padding(horizontal = 20.dp, vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(titulo, style = MaterialTheme.typography.headlineSmall, color = Blanco)
+        if (subtitulo != null) Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = Terracota.t100, textAlign = TextAlign.Center)
+    }
+}
+
+/** Categoría como círculo de color con su icono y nombre debajo. */
+@Composable
+fun CategoriaCircular(texto: String, icono: DrawableResource, color: Color, seleccionada: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.width(72.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            Modifier.size(58.dp).clip(CircleShape).background(color)
+                .then(if (seleccionada) Modifier.border(3.dp, Neutro.t500, CircleShape) else Modifier),
+            contentAlignment = Alignment.Center
+        ) { Icono(icono, null, Blanco, Modifier.size(26.dp)) }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            texto, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = if (seleccionada) Neutro.t500 else Neutro.t400
+        )
+    }
+}

@@ -5,6 +5,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 
 /**
  * Fondo "malla" cálido de las cabeceras: base naranja-terracota, un destello ámbar
@@ -29,4 +30,11 @@ fun Modifier.degradadoCalido(): Modifier = drawBehind {
             center = Offset(0f, size.height), radius = size.width * 0.6f
         )
     )
+}
+
+/** Sube el elemento [dp] sobre el anterior y le quita ese alto al layout (tarjeta que monta sobre la cabecera). */
+fun Modifier.solapar(dp: androidx.compose.ui.unit.Dp): Modifier = layout { medida, restricciones ->
+    val p = medida.measure(restricciones)
+    val px = dp.roundToPx()
+    layout(p.width, p.height - px) { p.place(0, -px) }
 }

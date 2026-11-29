@@ -104,3 +104,25 @@ fun TarjetaNegocio(
         }
     }
 }
+
+/** Tarjeta vertical de la fila "Populares": foto, nombre, oficio, precio y estrellas. */
+@Composable
+fun TarjetaPopular(resumen: NegocioResumen, onAbrir: () -> Unit) {
+    val n = resumen.negocio
+    Surface(onClick = onAbrir, shape = MaterialTheme.shapes.medium, color = Blanco, shadowElevation = 4.dp, modifier = Modifier.width(200.dp)) {
+        Column(Modifier.padding(10.dp)) {
+            FotoNegocio(n.categoria, Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(16.dp)))
+            Spacer(Modifier.height(10.dp))
+            Text(n.nombre, style = MaterialTheme.typography.titleMedium, color = Neutro.t500, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(n.oficio, style = MaterialTheme.typography.bodySmall, color = Neutro.t400, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    resumen.precioDesde?.let { formatearPrecio(it) } ?: "Consultar",
+                    style = MaterialTheme.typography.titleSmall, color = Terracota.t600, modifier = Modifier.weight(1f)
+                )
+                Estrellas(resumen.calificacion.promedio, resumen.calificacion.total, conTexto = false)
+            }
+        }
+    }
+}

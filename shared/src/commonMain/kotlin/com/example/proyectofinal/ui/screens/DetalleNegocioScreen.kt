@@ -27,6 +27,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,7 +94,27 @@ fun DetalleNegocioScreen(
     }
     val n = detalle.negocio
 
-    Scaffold(containerColor = Crema, snackbarHost = { SnackbarHost(snackbar) }) { relleno ->
+    val desde = detalle.servicios.minOfOrNull { it.precioAprox }
+    Scaffold(
+        containerColor = Crema,
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            Row(
+                Modifier.fillMaxWidth().shadow(12.dp).background(Blanco).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Desde", style = MaterialTheme.typography.bodySmall, color = Neutro.t400)
+                    Text(desde?.let { "${formatearPrecio(it)} MXN" } ?: "Consultar", style = MaterialTheme.typography.titleLarge, color = Neutro.t500)
+                }
+                Text(
+                    "Llamar", style = MaterialTheme.typography.labelLarge, color = Blanco,
+                    modifier = Modifier.clip(CircleShape).background(Neutro.t500).clickable { avisar(contacto.llamar(n)) }
+                        .padding(horizontal = 40.dp, vertical = 14.dp)
+                )
+            }
+        }
+    ) { relleno ->
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = relleno.calculateBottomPadding() + 24.dp)

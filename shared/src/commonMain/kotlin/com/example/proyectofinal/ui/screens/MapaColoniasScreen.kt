@@ -61,7 +61,6 @@ fun MapaColoniasContenido(
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Text("Oficios por colonia", style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
             Text(
                 "${negocios.size} negocios en ${grupos.size} colonias de Jiquilpan.",
                 style = MaterialTheme.typography.bodyMedium, color = Neutro.t400

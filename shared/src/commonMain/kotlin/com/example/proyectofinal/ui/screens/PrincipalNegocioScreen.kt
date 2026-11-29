@@ -29,6 +29,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -104,6 +106,7 @@ fun PrincipalNegocioScreen(
 
     Scaffold(
         containerColor = Crema,
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = { BarraInferiorNegocio(pestana, onPestana) },
         floatingActionButton = {
@@ -114,7 +117,7 @@ fun PrincipalNegocioScreen(
             }
         }
     ) { relleno ->
-        Box(Modifier.fillMaxSize().padding(relleno)) {
+        Box(Modifier.fillMaxSize().padding(relleno).then(if (pestana == PestanaNegocio.AJUSTES) Modifier else Modifier.statusBarsPadding())) {
             if (pestana == PestanaNegocio.AJUSTES) {
                 ajustes()
             } else if (negocio == null) {
