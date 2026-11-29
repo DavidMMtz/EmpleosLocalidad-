@@ -117,7 +117,8 @@ fun PrincipalScreen(
                     onFavorito = { avisar(sesion.alternarFavorito(it)) },
                     onMensaje = { avisar(contacto.whatsapp(it)) },
                     onLlamar = { avisar(contacto.llamar(it)) },
-                    onFiltros = { mostrarFiltros = true }
+                    onFiltros = { mostrarFiltros = true },
+                    onAvatar = { if (sesion.usuario == null) onIniciarSesion() }
                 )
                 PestanaCliente.MAPA -> MapaColoniasContenido(
                     negocios = remember { container.obtenerNegocios() },
@@ -160,7 +161,8 @@ private fun ExplorarContenido(
     onFavorito: (String) -> Unit,
     onMensaje: (Negocio) -> Unit,
     onLlamar: (Negocio) -> Unit,
-    onFiltros: () -> Unit
+    onFiltros: () -> Unit,
+    onAvatar: () -> Unit
 ) {
     val resultados = estado.resultados
     val lado = Modifier.padding(horizontal = 20.dp)
@@ -179,7 +181,7 @@ private fun ExplorarContenido(
                     Icono(Res.drawable.ic_ubicacion, null, Blanco, Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Jiquilpan de Juárez, Mich.", style = MaterialTheme.typography.labelMedium, color = Terracota.t100, modifier = Modifier.weight(1f))
-                    Box(Modifier.size(38.dp).clip(CircleShape).background(Blanco.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(38.dp).clip(CircleShape).background(Blanco.copy(alpha = 0.22f)).clickable(onClick = onAvatar), contentAlignment = Alignment.Center) {
                         if (usuario != null) {
                             Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.titleSmall, color = Blanco)
                         } else {

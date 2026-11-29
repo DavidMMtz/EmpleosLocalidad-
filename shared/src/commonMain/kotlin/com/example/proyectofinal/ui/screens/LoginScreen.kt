@@ -81,7 +81,8 @@ fun LoginScreen(
     estado: LoginEstado,
     onVolver: () -> Unit,
     onEntrar: (Usuario) -> Unit,
-    onRegistro: () -> Unit
+    onRegistro: () -> Unit,
+    onCambiarRol: () -> Unit
 ) {
     Column(
         Modifier.fillMaxSize().background(Crema).safeDrawingPadding().imePadding()
@@ -93,7 +94,7 @@ fun LoginScreen(
 
         Spacer(Modifier.height(4.dp))
         Row(
-            Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(Blanco).clickable(onClick = onVolver)
+            Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(Blanco).clickable(onClick = onCambiarRol)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

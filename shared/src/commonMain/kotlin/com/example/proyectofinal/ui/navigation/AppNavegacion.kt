@@ -29,6 +29,7 @@ import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.components.PestanaCliente
 import com.example.proyectofinal.ui.components.PestanaNegocio
 import com.example.proyectofinal.ui.screens.AjustesScreen
+import com.example.proyectofinal.ui.screens.BienvenidaScreen
 import com.example.proyectofinal.ui.screens.DetalleNegocioScreen
 import com.example.proyectofinal.ui.screens.ExplorarEstado
 import com.example.proyectofinal.ui.screens.FormularioServicioEstado
@@ -75,10 +76,15 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
         }
     }
 
-    fun cerrarSesion() {
+    /** La app arranca y se queda como invitado en Explorar; el login es opcional (Ajustes, avatar, favoritos). */
+    fun entrarComoInvitado() {
         sesion.entrar(null)
+        entrarComo(rolCliente = true)
+    }
+
+    fun cerrarSesion() {
         explorar.coloniaPreferida = null
-        navegador.reiniciarEn(Pantalla.SelectorRol)
+        entrarComoInvitado()
     }
 
     /** Ajustes es igual para clientes y negocios; solo cambia "Mi colonia" y el banner. */
@@ -98,14 +104,13 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
     }
 
     when (val p = navegador.actual) {
-        Pantalla.Splash -> SplashScreen(onTerminar = { navegador.reiniciarEn(Pantalla.SelectorRol) })
+        Pantalla.Splash -> SplashScreen(onTerminar = { navegador.reiniciarEn(Pantalla.Bienvenida) })
+
+        Pantalla.Bienvenida -> BienvenidaScreen(onTerminar = { entrarComoInvitado() })
 
         Pantalla.SelectorRol -> SelectorRolScreen(
             onElegirRol = { navegador.ir(Pantalla.Login(it)) },
-            onInvitado = {
-                sesion.entrar(null)
-                entrarComo(rolCliente = true)
-            }
+            onInvitado = { entrarComoInvitado() }
         )
 
         is Pantalla.Login -> {
@@ -119,6 +124,10 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
                 },
                 onRegistro = {
                     navegador.ir(if (p.rol == Rol.CLIENTE) Pantalla.RegistroCliente else Pantalla.RegistroNegocio)
+                },
+                onCambiarRol = {
+                    navegador.volver()
+                    navegador.ir(Pantalla.Login(if (p.rol == Rol.CLIENTE) Rol.NEGOCIO else Rol.CLIENTE))
                 }
             )
         }
