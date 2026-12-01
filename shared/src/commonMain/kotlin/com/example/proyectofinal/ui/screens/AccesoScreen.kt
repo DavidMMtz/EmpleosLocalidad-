@@ -1,5 +1,8 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -32,6 +36,7 @@ import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.degradadoCalido
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import proyectofinal.shared.generated.resources.*
 
 /** Pantalla de acceso: lema grande y dos botones blancos; invitado y negocio quedan como enlaces. */
@@ -43,7 +48,9 @@ fun AccesoScreen(
     onInvitado: () -> Unit
 ) {
     Box(Modifier.fillMaxSize().degradadoCalido()) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.3f to Color.Transparent, 1f to Neutro.t900.copy(alpha = 0.75f))))
+        Image(painterResource(Res.drawable.inicio), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        // Máscara oscura pareja + degradado abajo para que el texto blanco resalte
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.35f), 0.4f to Color.Black.copy(alpha = 0.3f), 1f to Neutro.t900.copy(alpha = 0.85f))))
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(36.dp).clip(CircleShape).background(Blanco), contentAlignment = Alignment.Center) {
@@ -80,7 +87,7 @@ fun AccesoScreen(
 @Composable
 private fun BotonBlanco(texto: String, icono: DrawableResource, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(Blanco).clickable(onClick = onClick),
+        Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(Blanco).clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
     ) {
         Icono(icono, null, Neutro.t500, Modifier.size(20.dp))
@@ -93,6 +100,6 @@ private fun BotonBlanco(texto: String, icono: DrawableResource, onClick: () -> U
 private fun Enlace(texto: String, onClick: () -> Unit) {
     Text(
         texto, style = MaterialTheme.typography.labelMedium, color = Blanco,
-        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 12.dp)
+        modifier = Modifier.minimumInteractiveComponentSize().clip(CircleShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 12.dp)
     )
 }

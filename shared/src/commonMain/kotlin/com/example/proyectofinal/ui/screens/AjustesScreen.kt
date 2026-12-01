@@ -1,5 +1,6 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -40,7 +41,7 @@ import com.example.proyectofinal.ui.components.formatearTelefono
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import org.jetbrains.compose.resources.DrawableResource
 import proyectofinal.shared.generated.resources.*
 
@@ -73,12 +74,12 @@ fun AjustesScreen(
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp)) {
         Spacer(Modifier.height(4.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Terracota.t50).padding(16.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pizarra.t50).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(56.dp).clip(CircleShape).background(Terracota.t100), contentAlignment = Alignment.Center) {
-                if (usuario != null) Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.headlineSmall, color = Terracota.t700)
-                else Icono(Res.drawable.ic_usuario, null, Terracota.t600, Modifier.size(26.dp))
+            Box(Modifier.size(56.dp).clip(CircleShape).background(Pizarra.t100), contentAlignment = Alignment.Center) {
+                if (usuario != null) Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.headlineSmall, color = Pizarra.t700)
+                else Icono(Res.drawable.ic_usuario, null, Pizarra.t600, Modifier.size(26.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -88,8 +89,8 @@ fun AjustesScreen(
                     Spacer(Modifier.height(6.dp))
                     Etiqueta(
                         if (usuario.rol == Rol.NEGOCIO) "Cuenta de negocio" else "Cuenta de cliente",
-                        if (usuario.rol == Rol.NEGOCIO) Terracota.t100 else Oliva.t100,
-                        if (usuario.rol == Rol.NEGOCIO) Terracota.t700 else Oliva.t700
+                        if (usuario.rol == Rol.NEGOCIO) Pizarra.t100 else Oliva.t100,
+                        if (usuario.rol == Rol.NEGOCIO) Pizarra.t700 else Oliva.t700
                     )
                 }
             }
@@ -114,14 +115,14 @@ fun AjustesScreen(
         if (usuario?.rol != Rol.NEGOCIO) {
             Spacer(Modifier.height(20.dp))
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Terracota.t500)
-                    .clickable(onClick = onRegistrarNegocio).padding(16.dp)
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pizarra.t500)
+                    .clickable(role = Role.Button, onClick = onRegistrarNegocio).padding(16.dp)
             ) {
                 Text("¿Ofreces un oficio o taller?", style = MaterialTheme.typography.titleMedium, color = Blanco)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Registra tu carpintería, plomería o servicio y conecta con familias de Jiquilpan.",
-                    style = MaterialTheme.typography.bodySmall, color = Terracota.t100
+                    style = MaterialTheme.typography.bodySmall, color = Pizarra.t100
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -135,12 +136,12 @@ fun AjustesScreen(
         Spacer(Modifier.height(24.dp))
         if (usuario != null) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onCerrarSesion).padding(14.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onCerrarSesion).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icono(Res.drawable.ic_salir, null, Terracota.t700, Modifier.size(20.dp))
+                Icono(Res.drawable.ic_salir, null, Pizarra.t700, Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("Cerrar sesión", style = MaterialTheme.typography.labelLarge, color = Terracota.t700)
+                Text("Cerrar sesión", style = MaterialTheme.typography.labelLarge, color = Pizarra.t700)
             }
         } else {
             BotonPrincipal("Iniciar sesión", onIniciarSesion)
@@ -157,7 +158,7 @@ fun AjustesScreen(
     dialogo?.let { (titulo, texto) ->
         AlertDialog(
             onDismissRequest = { dialogo = null },
-            confirmButton = { TextButton(onClick = { dialogo = null }) { Text("Entendido", color = Terracota.t600) } },
+            confirmButton = { TextButton(onClick = { dialogo = null }) { Text("Entendido", color = Pizarra.t600) } },
             title = { Text(titulo, style = MaterialTheme.typography.titleLarge) },
             text = { Text(texto, style = MaterialTheme.typography.bodyMedium) },
             containerColor = Blanco
@@ -176,12 +177,12 @@ private fun Grupo(titulo: String) {
 private fun Opcion(icono: DrawableResource, titulo: String, detalle: String?, onClick: (() -> Unit)?) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Blanco)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(34.dp).clip(CircleShape).background(Terracota.t50), contentAlignment = Alignment.Center) {
-            Icono(icono, null, Terracota.t600, Modifier.size(18.dp))
+        Box(Modifier.size(34.dp).clip(CircleShape).background(Pizarra.t50), contentAlignment = Alignment.Center) {
+            Icono(icono, null, Pizarra.t600, Modifier.size(18.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

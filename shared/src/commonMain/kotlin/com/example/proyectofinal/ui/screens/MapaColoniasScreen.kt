@@ -43,7 +43,7 @@ import com.example.proyectofinal.ui.components.FotoNegocio
 import com.example.proyectofinal.ui.components.icono
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import com.example.proyectofinal.data.ServicioRutas
 import com.example.proyectofinal.domain.model.Punto
 import com.example.proyectofinal.domain.model.Ruta
@@ -108,7 +108,10 @@ fun MapaColoniasContenido(
     coloniaPreferida: String?,
     onAbrir: (String) -> Unit,
     onComoLlegar: (Negocio) -> Unit,
-    onElegirColonia: () -> Unit
+    onElegirColonia: () -> Unit,
+    /** Id de un negocio al que trazar la ruta apenas se muestre el mapa (viene del botón del detalle). */
+    rutaA: String? = null,
+    onRutaConsumida: () -> Unit = {}
 ) {
     var categoria by remember { mutableStateOf<Categoria?>(null) }
     var seleccionado by remember { mutableStateOf<String?>(null) }
@@ -138,7 +141,7 @@ fun MapaColoniasContenido(
         )
         CircleLayer(
             id = "pines", source = rememberGeoJsonSource(GeoJsonData.JsonString(otros)),
-            color = const(Terracota.t500), radius = const(9.dp), strokeColor = const(Blanco), strokeWidth = const(3.dp),
+            color = const(Pizarra.t500), radius = const(9.dp), strokeColor = const(Blanco), strokeWidth = const(3.dp),
             hitPadding = 10.dp,
             onClick = { f -> seleccionado = f.firstOrNull()?.properties?.get("id")?.jsonPrimitive?.content; ClickResult.Consume }
         )
@@ -191,6 +194,13 @@ fun MapaColoniasContenido(
     }
 
     fun cerrarRuta() { ruta = null; origen = null; estadoRuta = null }
+
+    LaunchedEffect(rutaA) {
+        val n = negocios.firstOrNull { it.negocio.id == rutaA }?.negocio ?: return@LaunchedEffect
+        categoria = null; seleccionado = n.id
+        trazar(n)
+        onRutaConsumida()
+    }
 
     Box(Modifier.fillMaxSize()) {
         MaplibreMap(Modifier.fillMaxSize(), state = estado)
@@ -246,7 +256,7 @@ private fun TarjetaRuta(r: NegocioResumen, resumen: String, nota: String?, modif
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BotonContacto("Cerrar ruta", Res.drawable.ic_cerrar, principal = true, onClick = onCerrar, modifier = Modifier.weight(1f))
-                BotonContacto("Abrir en Google Maps", Res.drawable.ic_ruta, principal = false, onClick = onGoogleMaps, modifier = Modifier.weight(1f))
+                BotonContacto("Google Maps", Res.drawable.ic_ruta, principal = false, onClick = onGoogleMaps, modifier = Modifier.weight(1f))
             }
         }
     }

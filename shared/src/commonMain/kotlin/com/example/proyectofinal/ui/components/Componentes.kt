@@ -1,5 +1,7 @@
 package com.example.proyectofinal.ui.components
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import com.example.proyectofinal.ui.theme.Error
 import com.example.proyectofinal.ui.theme.degradadoCalido
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -53,7 +56,7 @@ import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Borde
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import proyectofinal.shared.generated.resources.*
@@ -64,7 +67,7 @@ fun Icono(recurso: DrawableResource, descripcion: String?, tinte: Color, modifie
     Icon(painterResource(recurso), contentDescription = descripcion, tint = tinte, modifier = modifier)
 }
 
-/** Botón principal (píldora oscura) de ancho completo ("Iniciar sesión", "Ver resultados"). */
+/** Botón principal (píldora slate, texto blanco) de ancho completo ("Iniciar sesión", "Ver resultados"). */
 @Composable
 fun BotonPrincipal(
     texto: String,
@@ -79,7 +82,7 @@ fun BotonPrincipal(
         modifier = modifier.fillMaxWidth().height(54.dp),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Neutro.t500, contentColor = Blanco,
+            containerColor = Pizarra.t500, contentColor = Blanco,
             disabledContainerColor = Neutro.t100, disabledContentColor = Neutro.t300
         )
     ) {
@@ -91,22 +94,29 @@ fun BotonPrincipal(
     }
 }
 
-/** Botón pequeño de las tarjetas: "Llamar" (terracota) o "Mensaje" (verde claro). */
+/** Alto único de botones y chips de acción: así ninguno cambia de tamaño según su texto. */
+private val ALTO_BOTON = 44.dp
+private val ALTO_CHIP = 40.dp
+
+/** Botón de las tarjetas: "Llamar" (relleno primario) o "Mensaje" (tonal). */
 @Composable
 fun BotonContacto(texto: String, icono: DrawableResource, principal: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val fondo = if (principal) Neutro.t500 else Oliva.t100
-    val tinta = if (principal) Blanco else Oliva.t700
+    val fondo = if (principal) Pizarra.t500 else Pizarra.t100
+    val tinta = if (principal) Blanco else Pizarra.t500
     Row(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .clip(CircleShape)
             .background(fondo)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .clickable(role = Role.Button, onClick = onClick)
+            .height(ALTO_BOTON)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
     ) {
-        Icono(icono, null, tinta, Modifier.size(14.dp))
-        Spacer(Modifier.width(5.dp))
-        Text(texto, style = MaterialTheme.typography.labelMedium, color = tinta)
+        Icono(icono, null, tinta, Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(texto, style = MaterialTheme.typography.labelLarge, color = tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -128,19 +138,21 @@ fun Etiqueta(texto: String, fondo: Color, tinta: Color, icono: DrawableResource?
 /** Chip de categoría de la fila horizontal de Explorar. */
 @Composable
 fun ChipCategoria(texto: String, icono: DrawableResource?, seleccionado: Boolean, onClick: () -> Unit) {
-    val fondo = if (seleccionado) Terracota.t500 else Blanco
+    val fondo = if (seleccionado) Pizarra.t500 else Blanco
     val tinta = if (seleccionado) Blanco else Neutro.t500
     Row(
         modifier = Modifier
+            .minimumInteractiveComponentSize()
             .shadow(if (seleccionado) 0.dp else 3.dp, CircleShape)
             .clip(CircleShape)
             .background(fondo)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .clickable(role = Role.Button, onClick = onClick)
+            .height(ALTO_CHIP)
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icono != null) {
-            Icono(icono, null, tinta, Modifier.size(15.dp))
+            Icono(icono, null, tinta, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
         }
         Text(texto, style = MaterialTheme.typography.labelMedium, color = tinta)
@@ -149,7 +161,7 @@ fun ChipCategoria(texto: String, icono: DrawableResource?, seleccionado: Boolean
 
 /** ★ 4.9 (48 reseñas). Sin reseñas muestra "Nuevo". */
 @Composable
-fun Estrellas(promedio: Double, total: Int, conTexto: Boolean = true) {
+fun Estrellas(promedio: Double, total: Int, conTexto: Boolean = true, completo: Boolean = true) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icono(Res.drawable.ic_estrella, null, Ambar.t500, Modifier.size(15.dp))
         Spacer(Modifier.width(3.dp))
@@ -159,7 +171,7 @@ fun Estrellas(promedio: Double, total: Int, conTexto: Boolean = true) {
             Text(promedio.toString(), style = MaterialTheme.typography.titleSmall, color = Neutro.t500)
             if (conTexto) {
                 Spacer(Modifier.width(4.dp))
-                Text("($total ${if (total == 1) "reseña" else "reseñas"})", style = MaterialTheme.typography.bodySmall, color = Neutro.t300)
+                Text(if (completo) "($total ${if (total == 1) "reseña" else "reseñas"})" else "($total)", style = MaterialTheme.typography.bodySmall, color = Neutro.t300)
             }
         }
     }
@@ -188,7 +200,7 @@ fun BarraBusqueda(valor: String, onCambio: (String) -> Unit, filtrosActivos: Int
             onValueChange = onCambio,
             modifier = Modifier.weight(1f).shadow(6.dp, CircleShape),
             singleLine = true,
-            placeholder = { Text("Busca carpintero, fontanero, electricista…", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            placeholder = { Placeholder("Buscar oficios o negocios") },
             leadingIcon = { Icono(Res.drawable.ic_buscar, null, Neutro.t300) },
             trailingIcon = if (valor.isNotEmpty()) {
                 { IconButton(onClick = { onCambio("") }) { Icono(Res.drawable.ic_cerrar, "Borrar búsqueda", Neutro.t300, Modifier.size(18.dp)) } }
@@ -202,7 +214,7 @@ fun BarraBusqueda(valor: String, onCambio: (String) -> Unit, filtrosActivos: Int
             Surface(
                 onClick = onFiltros,
                 shape = CircleShape,
-                color = if (filtrosActivos > 0) Terracota.t500 else Blanco,
+                color = if (filtrosActivos > 0) Pizarra.t500 else Blanco,
                 shadowElevation = 6.dp,
                 modifier = Modifier.size(56.dp)
             ) {
@@ -223,45 +235,51 @@ fun BarraBusqueda(valor: String, onCambio: (String) -> Unit, filtrosActivos: Int
     }
 }
 
+/** Texto de ayuda dentro de un campo vacío: más chico, más claro que lo escrito y en una sola línea. */
+@Composable
+fun Placeholder(texto: String) =
+    Text(texto, style = MaterialTheme.typography.bodyMedium, color = Neutro.t300, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
 @Composable
 fun coloresCampo(borde: Color = Borde, fondo: Color = Blanco) = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = Terracota.t500,
+    focusedBorderColor = Pizarra.t500,
     unfocusedBorderColor = borde,
     focusedContainerColor = fondo,
     unfocusedContainerColor = fondo,
-    cursorColor = Terracota.t500,
-    errorBorderColor = Terracota.t700
+    cursorColor = Pizarra.t500,
+    focusedLabelColor = Pizarra.t500,
+    unfocusedLabelColor = Neutro.t400,
+    errorLabelColor = Error,
+    errorBorderColor = Error
 )
 
-/** Campo de formulario con etiqueta arriba y error debajo, como en el boceto. */
+/** Campo de formulario: la etiqueta vive dentro del campo y sube al borde al tocarlo o escribir; el error va debajo. */
 @Composable
 fun CampoTexto(
     etiqueta: String,
     valor: String,
     onCambio: (String) -> Unit,
-    placeholder: String,
     icono: DrawableResource,
     error: String?,
     tipoTeclado: KeyboardType = KeyboardType.Text,
-    esContrasena: Boolean = false
+    esContrasena: Boolean = false,
+    ayuda: String? = null
 ) {
     var visible by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Text(etiqueta, style = MaterialTheme.typography.titleSmall, color = Neutro.t500)
-        Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = valor,
             onValueChange = onCambio,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             isError = error != null,
-            placeholder = { Text(placeholder) },
+            label = { Text(etiqueta, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icono(icono, null, Neutro.t300) },
             trailingIcon = if (esContrasena) {
                 {
                     IconButton(onClick = { visible = !visible }) {
                         Icono(Res.drawable.ic_ojo, if (visible) "Ocultar contraseña" else "Mostrar contraseña",
-                            if (visible) Terracota.t500 else Neutro.t300)
+                            if (visible) Pizarra.t500 else Neutro.t300)
                     }
                 }
             } else null,
@@ -273,7 +291,10 @@ fun CampoTexto(
         )
         if (error != null) {
             Spacer(Modifier.height(4.dp))
-            Text(error, style = MaterialTheme.typography.bodySmall, color = Terracota.t700)
+            Text(error, style = MaterialTheme.typography.bodySmall, color = Error)
+        } else if (ayuda != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(ayuda, style = MaterialTheme.typography.bodySmall, color = Neutro.t400, modifier = Modifier.padding(start = 16.dp))
         }
     }
 }
@@ -305,14 +326,14 @@ fun <T> BarraFlotante(
             pestanas.forEach { p ->
                 val activa = p == actual
                 Row(
-                    Modifier.clip(CircleShape).background(if (activa) Terracota.t50 else Color.Transparent)
-                        .clickable { onSeleccion(p) }.padding(horizontal = 16.dp, vertical = 11.dp),
+                    Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (activa) Pizarra.t50 else Color.Transparent)
+                        .clickable(role = Role.Tab) { onSeleccion(p) }.padding(horizontal = 16.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icono(icono(p), if (activa) null else titulo(p), if (activa) Terracota.t600 else Neutro.t300, Modifier.size(22.dp))
+                    Icono(icono(p), if (activa) null else titulo(p), if (activa) Pizarra.t600 else Neutro.t300, Modifier.size(22.dp))
                     if (activa) {
                         Spacer(Modifier.width(6.dp))
-                        Text(titulo(p), style = MaterialTheme.typography.labelMedium, color = Terracota.t600, maxLines = 1)
+                        Text(titulo(p), style = MaterialTheme.typography.labelMedium, color = Pizarra.t600, maxLines = 1)
                     }
                 }
             }
@@ -339,9 +360,9 @@ fun EstadoVacio(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            Modifier.size(72.dp).clip(CircleShape).background(Terracota.t50),
+            Modifier.size(72.dp).clip(CircleShape).background(Pizarra.t50),
             contentAlignment = Alignment.Center
-        ) { Icono(icono, null, Terracota.t400, Modifier.size(32.dp)) }
+        ) { Icono(icono, null, Pizarra.t400, Modifier.size(32.dp)) }
         Spacer(Modifier.height(16.dp))
         Text(titulo, style = MaterialTheme.typography.titleLarge, color = Neutro.t500, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
@@ -351,10 +372,10 @@ fun EstadoVacio(
             Surface(
                 onClick = onAccion,
                 shape = MaterialTheme.shapes.small,
-                color = Terracota.t50,
-                border = BorderStroke(1.dp, Terracota.t200)
+                color = Pizarra.t50,
+                border = BorderStroke(1.dp, Pizarra.t200)
             ) {
-                Text(accion, style = MaterialTheme.typography.labelLarge, color = Terracota.t700,
+                Text(accion, style = MaterialTheme.typography.labelLarge, color = Pizarra.t700,
                     modifier = Modifier.padding(PaddingValues(horizontal = 18.dp, vertical = 10.dp)))
             }
         }
@@ -379,7 +400,7 @@ fun CabeceraPantalla(titulo: String, subtitulo: String? = null) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(titulo, style = MaterialTheme.typography.headlineSmall, color = Blanco)
-        if (subtitulo != null) Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = Terracota.t100, textAlign = TextAlign.Center)
+        if (subtitulo != null) Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = Pizarra.t100, textAlign = TextAlign.Center)
     }
 }
 
@@ -387,7 +408,7 @@ fun CabeceraPantalla(titulo: String, subtitulo: String? = null) {
 @Composable
 fun CategoriaCircular(texto: String, icono: DrawableResource, color: Color, seleccionada: Boolean, onClick: () -> Unit) {
     Column(
-        Modifier.width(72.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+        Modifier.width(72.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(

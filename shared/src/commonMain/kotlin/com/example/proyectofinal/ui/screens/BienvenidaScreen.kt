@@ -1,5 +1,7 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -26,27 +27,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.degradadoCalido
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import proyectofinal.shared.generated.resources.*
 
-private class Diapositiva(val icono: DrawableResource, val etiqueta: String, val titulo: String, val texto: String)
+private class Diapositiva(val foto: DrawableResource, val etiqueta: String, val titulo: String, val texto: String)
 
-// shortcut: sin fotos reales, el fondo es el degradado con un icono grande; cuando haya fotos, cambiar `icono` por un recurso de imagen
 private val diapositivas = listOf(
-    Diapositiva(Res.drawable.ic_cat_plomeria, "ENCUENTRA TU OFICIO", "OFICIOS\nDE CONFIANZA",
+    Diapositiva(Res.drawable.bienvenida_1, "ENCUENTRA TU OFICIO", "OFICIOS\nDE CONFIANZA",
         "Plomeros, electricistas, carpinteros y más, recomendados por tus vecinos de Jiquilpan."),
-    Diapositiva(Res.drawable.ic_mensaje, "TRATO DIRECTO", "SIN\nINTERMEDIARIOS",
+    Diapositiva(Res.drawable.bienvenida_2, "TRATO DIRECTO", "SIN\nINTERMEDIARIOS",
         "Llama o escribe por WhatsApp, pide tu cotización y paga sin comisiones."),
-    Diapositiva(Res.drawable.ic_cat_carpinteria, "PARA NEGOCIOS", "HAZ CRECER\nTU OFICIO",
+    Diapositiva(Res.drawable.bienvenida_3, "PARA NEGOCIOS", "HAZ CRECER\nTU OFICIO",
         "Publica tus servicios, recibe reseñas y consigue clientes en tu colonia.")
 )
 
@@ -59,20 +60,18 @@ fun BienvenidaScreen(onTerminar: () -> Unit) {
 
     Box(Modifier.fillMaxSize().degradadoCalido()) {
         HorizontalPager(pager, Modifier.fillMaxSize()) { i ->
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                Icono(diapositivas[i].icono, null, Blanco.copy(alpha = 0.22f), Modifier.padding(top = 140.dp).size(260.dp))
-            }
+            Image(painterResource(diapositivas[i].foto), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
         // Velo oscuro abajo para que el texto blanco se lea sobre cualquier fondo
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0.35f to Color.Transparent, 1f to Neutro.t900.copy(alpha = 0.75f))
+                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.35f), 0.4f to Color.Black.copy(alpha = 0.3f), 1f to Neutro.t900.copy(alpha = 0.85f))
             )
         )
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
             Text(
                 "Omitir", style = MaterialTheme.typography.labelLarge, color = Blanco.copy(alpha = 0.85f),
-                modifier = Modifier.align(Alignment.End).clip(CircleShape).clickable(onClick = onTerminar).padding(8.dp)
+                modifier = Modifier.align(Alignment.End).clip(CircleShape).clickable(role = Role.Button, onClick = onTerminar).padding(8.dp)
             )
             Spacer(Modifier.weight(1f))
             val d = diapositivas[pager.currentPage]
@@ -100,7 +99,7 @@ fun BienvenidaScreen(onTerminar: () -> Unit) {
                 Spacer(Modifier.height(20.dp))
                 Box(
                     Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(Blanco)
-                        .clickable { if (ultima) onTerminar() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                        .clickable(role = Role.Button) { if (ultima) onTerminar() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                     contentAlignment = Alignment.Center
                 ) { Text(if (ultima) "Comenzar" else "Continuar", style = MaterialTheme.typography.labelLarge, color = Neutro.t500) }
             }

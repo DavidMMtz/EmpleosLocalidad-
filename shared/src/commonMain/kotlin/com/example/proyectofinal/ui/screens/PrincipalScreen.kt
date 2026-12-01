@@ -1,5 +1,7 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +69,7 @@ import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import com.example.proyectofinal.ui.theme.degradadoCalido
 import kotlinx.coroutines.launch
 import proyectofinal.shared.generated.resources.*
@@ -88,6 +90,8 @@ fun PrincipalScreen(
     onOfrecerServicio: () -> Unit,
     onCerrarSesion: () -> Unit,
     onElegirColonia: () -> Unit,
+    rutaA: String?,
+    onRutaConsumida: () -> Unit,
     ajustes: @Composable () -> Unit
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -110,7 +114,6 @@ fun PrincipalScreen(
                     favoritos = sesion.favoritos,
                     onAbrir = onAbrirNegocio,
                     onFavorito = { avisar(sesion.alternarFavorito(it)) },
-                    onMensaje = { avisar(contacto.whatsapp(it)) },
                     onLlamar = { avisar(contacto.llamar(it)) },
                     onFiltros = { mostrarFiltros = true },
                     onAvatar = { if (sesion.usuario == null) onIniciarSesion() },
@@ -121,7 +124,9 @@ fun PrincipalScreen(
                     coloniaPreferida = explorar.coloniaPreferida,
                     onAbrir = onAbrirNegocio,
                     onComoLlegar = { avisar(contacto.comoLlegar(it)) },
-                    onElegirColonia = onElegirColonia
+                    onElegirColonia = onElegirColonia,
+                    rutaA = rutaA,
+                    onRutaConsumida = onRutaConsumida
                 ) }
                 PestanaCliente.FAVORITOS -> ConCabecera("Mis favoritos") { FavoritosContenido(
                     container, sesion,
@@ -129,7 +134,6 @@ fun PrincipalScreen(
                     onIniciarSesion = onIniciarSesion,
                     onExplorar = { onPestana(PestanaCliente.EXPLORAR) },
                     onFavorito = { avisar(sesion.alternarFavorito(it)) },
-                    onMensaje = { avisar(contacto.whatsapp(it)) },
                     onLlamar = { avisar(contacto.llamar(it)) },
                     abierto = explorar::abierto
                 ) }
@@ -163,7 +167,6 @@ private fun ExplorarContenido(
     favoritos: Set<String>,
     onAbrir: (String) -> Unit,
     onFavorito: (String) -> Unit,
-    onMensaje: (Negocio) -> Unit,
     onLlamar: (Negocio) -> Unit,
     onFiltros: () -> Unit,
     onAvatar: () -> Unit,
@@ -172,7 +175,7 @@ private fun ExplorarContenido(
     val resultados = estado.resultados
     val lado = Modifier.padding(horizontal = 20.dp)
     val sinFiltros = estado.texto.isBlank() && estado.filtrosActivos == 0 && estado.categoriaRapida == null
-    val colores = listOf(Terracota.t500, Ambar.t500, Oliva.t500, Neutro.t500)
+    val colores = listOf(Pizarra.t500, Ambar.t500, Oliva.t500, Neutro.t500)
     LazyColumn(
         contentPadding = PaddingValues(bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -185,7 +188,7 @@ private fun ExplorarContenido(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape).background(Blanco.copy(alpha = 0.22f)).clickable(onClick = onAvatar),
+                        Modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(Blanco.copy(alpha = 0.22f)).clickable(role = Role.Button, onClick = onAvatar),
                         contentAlignment = Alignment.Center
                     ) {
                         if (usuario != null) Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = Blanco)
@@ -193,15 +196,15 @@ private fun ExplorarContenido(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Bienvenido de vuelta", style = MaterialTheme.typography.bodySmall, color = Terracota.t100)
+                        Text("Bienvenido de vuelta", style = MaterialTheme.typography.bodySmall, color = Pizarra.t100)
                         Text(usuario?.nombre ?: "Invitado", style = MaterialTheme.typography.titleLarge, color = Blanco)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icono(Res.drawable.ic_ubicacion, null, Terracota.t100, Modifier.size(14.dp))
+                    Icono(Res.drawable.ic_ubicacion, null, Pizarra.t100, Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Jiquilpan de Juárez, Mich.", style = MaterialTheme.typography.labelMedium, color = Terracota.t100)
+                    Text("Jiquilpan de Juárez, Mich.", style = MaterialTheme.typography.labelMedium, color = Pizarra.t100)
                 }
                 Spacer(Modifier.height(16.dp))
                 BarraBusqueda(estado.texto, { estado.texto = it }, estado.filtrosActivos, onFiltros)
@@ -228,7 +231,7 @@ private fun ExplorarContenido(
                         Spacer(Modifier.height(10.dp))
                         Text(
                             "Ofrecer servicio", style = MaterialTheme.typography.labelMedium, color = Blanco,
-                            modifier = Modifier.clip(CircleShape).background(Neutro.t500).clickable(onClick = onOfrecerServicio)
+                            modifier = Modifier.clip(CircleShape).background(Pizarra.t500).clickable(role = Role.Button, onClick = onOfrecerServicio)
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
                         )
                     }
@@ -285,7 +288,6 @@ private fun ExplorarContenido(
                         esFavorito = r.negocio.id in favoritos,
                         onAbrir = { onAbrir(r.negocio.id) },
                         onFavorito = { onFavorito(r.negocio.id) },
-                        onMensaje = { onMensaje(r.negocio) },
                         onLlamar = { onLlamar(r.negocio) }
                     )
                 }
@@ -307,7 +309,7 @@ private fun EncabezadoLista(estado: ExplorarEstado, total: Int) {
         }
         Box {
             Row(
-                Modifier.clip(RoundedCornerShape(10.dp)).background(Blanco).clickable { menu = true }
+                Modifier.minimumInteractiveComponentSize().clip(RoundedCornerShape(10.dp)).background(Blanco).clickable(role = Role.Button) { menu = true }
                     .padding(horizontal = 10.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -321,7 +323,7 @@ private fun EncabezadoLista(estado: ExplorarEstado, total: Int) {
                         text = { Text(o.nombreVisible, style = MaterialTheme.typography.bodyMedium) },
                         onClick = { estado.orden = o; menu = false },
                         trailingIcon = if (o == estado.orden) {
-                            { Icono(Res.drawable.ic_check, null, Terracota.t500, Modifier.size(16.dp)) }
+                            { Icono(Res.drawable.ic_check, null, Pizarra.t500, Modifier.size(16.dp)) }
                         } else null
                     )
                 }
@@ -338,7 +340,6 @@ private fun FavoritosContenido(
     onIniciarSesion: () -> Unit,
     onExplorar: () -> Unit,
     onFavorito: (String) -> Unit,
-    onMensaje: (Negocio) -> Unit,
     onLlamar: (Negocio) -> Unit,
     abierto: (NegocioResumen) -> Boolean
 ) {
@@ -375,7 +376,6 @@ private fun FavoritosContenido(
                 resumen = r, abierto = abierto(r), esFavorito = true,
                 onAbrir = { onAbrir(r.negocio.id) },
                 onFavorito = { onFavorito(r.negocio.id) },
-                onMensaje = { onMensaje(r.negocio) },
                 onLlamar = { onLlamar(r.negocio) }
             )
         }

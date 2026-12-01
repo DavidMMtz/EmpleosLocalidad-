@@ -53,7 +53,7 @@ import com.example.proyectofinal.ui.screens.TEXTO_TERMINOS
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 /** Decide qué pantalla dibujar según el tope de la pila del [Navegador]. */
@@ -65,6 +65,7 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
     var pestanaNegocio by remember { mutableStateOf(PestanaNegocio.PANEL) }
     var mensajeNegocio by remember { mutableStateOf<String?>(null) }
     var versionDetalle by remember { mutableStateOf(0) }
+    var rutaA by remember { mutableStateOf<String?>(null) }
     var verTerminos by remember { mutableStateOf(false) }
 
     fun entrarComo(rolCliente: Boolean) {
@@ -191,6 +192,8 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
             onOfrecerServicio = { navegador.ir(Pantalla.RegistroNegocio) },
             onCerrarSesion = { cerrarSesion() },
             onElegirColonia = { navegador.ir(Pantalla.PermisoUbicacion(primeraVez = false)) },
+            rutaA = rutaA,
+            onRutaConsumida = { rutaA = null },
             ajustes = ajustes
         )
 
@@ -263,6 +266,12 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
                 esFavorito = p.idNegocio in sesion.favoritos,
                 onVolver = { navegador.volver() },
                 onFavorito = { sesion.alternarFavorito(p.idNegocio) },
+                // El dueño llega al detalle desde su panel, sin pestaña Mapa: ahí se queda con Google Maps
+                onComoLlegar = if (sesion.usuario?.rol == Rol.NEGOCIO) null else ({
+                    rutaA = p.idNegocio
+                    pestana = PestanaCliente.MAPA
+                    navegador.reiniciarEn(Pantalla.Principal)
+                }),
                 onResena = { estrellas, comentario ->
                     when (val r = container.resenas(p.idNegocio, sesion.usuario, estrellas, comentario)) {
                         is Resultado.Exito -> { versionDetalle++; null }
@@ -301,7 +310,7 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
     if (verTerminos) {
         AlertDialog(
             onDismissRequest = { verTerminos = false },
-            confirmButton = { TextButton(onClick = { verTerminos = false }) { Text("Entendido", color = Terracota.t600) } },
+            confirmButton = { TextButton(onClick = { verTerminos = false }) { Text("Entendido", color = Pizarra.t600) } },
             title = { Text("Términos y convivencia vecinal", style = MaterialTheme.typography.titleLarge) },
             text = { Text(TEXTO_TERMINOS, style = MaterialTheme.typography.bodyMedium) },
             containerColor = Blanco

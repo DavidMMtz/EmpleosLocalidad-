@@ -3,38 +3,42 @@ package com.example.proyectofinal.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Paleta del sistema de diseño "Oficios Jiquilpan" (Figma, sección 00).
- * Tono base = 500. Los nombres siguen el boceto para que diseño y código hablen igual.
+ * Paleta "Oficios Jiquilpan": base slate neutra; el primario (t500) es el único tono de acción.
+ * Jerarquía: primario = relleno t500 con texto blanco; secundario = tonal (t100) con texto t500;
+ * terciario = solo texto. Acento/texto secundario = t400 (Neutro.t400).
  */
-object Terracota {          // Primary · #C65D3B
-    val t50 = Color(0xFFFAF2EF); val t100 = Color(0xFFF4DFD8); val t200 = Color(0xFFE9C1B5)
-    val t300 = Color(0xFFDEA18D); val t400 = Color(0xFFD17D62); val t500 = Color(0xFFC65D3B)
-    val t600 = Color(0xFFA84F32); val t700 = Color(0xFF873F28); val t800 = Color(0xFF632E1E)
-    val t900 = Color(0xFF3F1E13)
+object Pizarra {            // Primary · #334155 (t400 = acento #64748B)
+    val t50 = Color(0xFFF8FAFC); val t100 = Color(0xFFEEF2F6); val t200 = Color(0xFFD9E0E8)
+    val t300 = Color(0xFFB6C0CE); val t400 = Color(0xFF64748B); val t500 = Color(0xFF334155)
+    val t600 = Color(0xFF2A3547); val t700 = Color(0xFF1E293B); val t800 = Color(0xFF162032)
+    val t900 = Color(0xFF0F172A)
 }
 
-object Oliva {              // Secondary · #5B7A4A
-    val t50 = Color(0xFFF2F4F1); val t100 = Color(0xFFDEE4DB); val t200 = Color(0xFFC1CCBA)
-    val t300 = Color(0xFFA0B296); val t400 = Color(0xFF7C956E); val t500 = Color(0xFF5B7A4A)
-    val t600 = Color(0xFF4D683F); val t700 = Color(0xFF3E5332); val t800 = Color(0xFF2E3D25)
-    val t900 = Color(0xFF1D2718)
+object Oliva {              // Éxito · #16A34A (abierto, verificado)
+    val t50 = Color(0xFFF0FDF4); val t100 = Color(0xFFDCFCE7); val t200 = Color(0xFFBBF7D0)
+    val t300 = Color(0xFF86EFAC); val t400 = Color(0xFF4ADE80); val t500 = Color(0xFF16A34A)
+    val t600 = Color(0xFF15803D); val t700 = Color(0xFF166534); val t800 = Color(0xFF14532D)
+    val t900 = Color(0xFF052E16)
 }
 
-object Ambar {              // Tertiary · #F59E0B (estrellas y avisos)
-    val t50 = Color(0xFFFEF7EB); val t100 = Color(0xFFFDECCE); val t200 = Color(0xFFFBDAA2)
-    val t300 = Color(0xFFF9C771); val t400 = Color(0xFFF7B13C); val t500 = Color(0xFFF59E0B)
-    val t600 = Color(0xFFD08609); val t700 = Color(0xFFA76B07); val t800 = Color(0xFF7A4F06)
-    val t900 = Color(0xFF4E3304)
+object Ambar {              // Aviso · #D97706 = t600 (estrellas usan t500)
+    val t50 = Color(0xFFFFFBEB); val t100 = Color(0xFFFEF3C7); val t200 = Color(0xFFFDE68A)
+    val t300 = Color(0xFFFCD34D); val t400 = Color(0xFFFBBF24); val t500 = Color(0xFFF59E0B)
+    val t600 = Color(0xFFD97706); val t700 = Color(0xFFB45309); val t800 = Color(0xFF92400E)
+    val t900 = Color(0xFF78350F)
 }
 
-object Neutro {             // Neutral · #2B2B2B
-    val t50 = Color(0xFFEEEEEE); val t100 = Color(0xFFD5D5D5); val t200 = Color(0xFFAEAEAE)
-    val t300 = Color(0xFF848484); val t400 = Color(0xFF555555); val t500 = Color(0xFF2B2B2B)
-    val t600 = Color(0xFF252525); val t700 = Color(0xFF1D1D1D); val t800 = Color(0xFF161616)
-    val t900 = Color(0xFF0E0E0E)
+object Neutro {             // Texto · t500 #0F172A; t400 #64748B = texto secundario
+    val t50 = Color(0xFFEEF2F6); val t100 = Color(0xFFD9E0E8); val t200 = Color(0xFFB6C0CE)
+    val t300 = Color(0xFF8493A8); val t400 = Color(0xFF64748B); val t500 = Color(0xFF0F172A)
+    val t600 = Color(0xFF0B1120); val t700 = Color(0xFF080D18); val t800 = Color(0xFF050913)
+    val t900 = Color(0xFF03060E)
 }
 
-/** Fondo crema de todas las pantallas y superficie blanca de las tarjetas. */
-val Crema = Color(0xFFFBF7F2)
+val Error = Color(0xFFDC2626)
+val Info = Color(0xFF2563EB)
+
+/** Fondo de todas las pantallas y superficie blanca de las tarjetas. */
+val Crema = Color(0xFFF8FAFC)
 val Blanco = Color(0xFFFFFFFF)
-val Borde = Color(0xFFEDE6DF)
+val Borde = Color(0xFFE2E8F0)

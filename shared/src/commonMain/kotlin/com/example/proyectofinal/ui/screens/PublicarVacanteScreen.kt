@@ -37,9 +37,10 @@ import com.example.proyectofinal.ui.components.SeccionFormulario
 import com.example.proyectofinal.ui.components.FilaSwitch
 import com.example.proyectofinal.ui.components.OpcionPastilla
 import com.example.proyectofinal.ui.components.TituloCampo
+import com.example.proyectofinal.ui.theme.Error
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 class PublicarVacanteEstado(
@@ -92,17 +93,17 @@ fun PublicarVacanteScreen(estado: PublicarVacanteEstado, onVolver: () -> Unit, o
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             SeccionFormulario("El puesto", Res.drawable.ic_maletin) {
-                CampoTexto("Puesto", estado.puesto, { estado.puesto = it }, "Ej. Ayudante de carpintería",
+                CampoTexto("Puesto", estado.puesto, { estado.puesto = it },
                     Res.drawable.ic_maletin, estado.errores[Campo.PUESTO])
                 Text("Sé específico con el nivel: aprendiz, oficial o maestro.", style = MaterialTheme.typography.bodySmall,
                     color = Neutro.t300, modifier = Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(16.dp))
                 CampoArea("Descripción del empleo", estado.descripcion, { estado.descripcion = it },
-                    "Qué hará la persona día a día…", maximo = 500, error = estado.errores[Campo.DESCRIPCION])
+                    "Describe el puesto", maximo = 500, error = estado.errores[Campo.DESCRIPCION])
             }
             SeccionFormulario("Horario", Res.drawable.ic_reloj) {
-                CampoTexto("Horario y jornada", estado.horario, { estado.horario = it }, "Días y horas de entrada y salida",
-                    Res.drawable.ic_reloj, null)
+                CampoTexto("Horario y jornada", estado.horario, { estado.horario = it },
+                    Res.drawable.ic_reloj, null, ayuda = "Días y horas de entrada y salida")
                 Spacer(Modifier.height(10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Lunes a viernes, 9:00 a 18:00", "Medio tiempo", "Fines de semana").forEach { op ->
@@ -114,7 +115,7 @@ fun PublicarVacanteScreen(estado: PublicarVacanteEstado, onVolver: () -> Unit, o
                 FilaSwitch("Sueldo a tratar", "Se acuerda en la entrevista", estado.sueldoATratar) { estado.sueldoATratar = it }
                 if (!estado.sueldoATratar) {
                     Spacer(Modifier.height(12.dp))
-                    CampoPrecio("Sueldo aproximado", estado.sueldo, { estado.sueldo = it }, estado.errores[Campo.SUELDO], "2500")
+                    CampoPrecio("Sueldo aproximado", estado.sueldo, { estado.sueldo = it }, estado.errores[Campo.SUELDO])
                     Text("Aclara en la descripción si es semanal o quincenal.", style = MaterialTheme.typography.bodySmall,
                         color = Neutro.t300, modifier = Modifier.padding(top = 4.dp))
                 }
@@ -129,7 +130,7 @@ fun PublicarVacanteScreen(estado: PublicarVacanteEstado, onVolver: () -> Unit, o
                 }
             }
             Aviso(Res.drawable.ic_ubicacion, "Lugar de trabajo", "${estado.negocio.nombre} · ${estado.negocio.direccion}")
-            estado.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t700) }
+            estado.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Error) }
         }
         BarraAccion { BotonPrincipal("Publicar vacante", onClick = { if (estado.publicar()) onPublicada() }) }
     }

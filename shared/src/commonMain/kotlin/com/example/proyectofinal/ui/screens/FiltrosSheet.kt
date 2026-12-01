@@ -1,5 +1,7 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,7 +48,7 @@ import com.example.proyectofinal.ui.theme.Ambar
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Borde
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 /** Topes del slider de precio; el último (null) significa "Sin límite". */
@@ -84,11 +86,11 @@ fun FiltrosSheet(
                 Spacer(Modifier.width(8.dp))
                 val activos = borrador.categorias.size + (if (borrador.calificacionMinima > 0) 1 else 0) +
                     (if (borrador.precioMaximo != null) 1 else 0)
-                if (activos > 0) Etiqueta("$activos ${if (activos == 1) "aplicado" else "aplicados"}", Terracota.t50, Terracota.t700)
+                if (activos > 0) Etiqueta("$activos ${if (activos == 1) "aplicado" else "aplicados"}", Pizarra.t50, Pizarra.t700)
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "Limpiar", style = MaterialTheme.typography.labelMedium, color = Terracota.t600,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { borrador = FiltrosNegocio() }.padding(8.dp)
+                    "Limpiar", style = MaterialTheme.typography.labelMedium, color = Pizarra.t600,
+                    modifier = Modifier.minimumInteractiveComponentSize().clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { borrador = FiltrosNegocio() }.padding(8.dp)
                 )
             }
 
@@ -109,15 +111,15 @@ fun FiltrosSheet(
                 CALIFICACIONES.forEach { (valor, texto) ->
                     val elegida = borrador.calificacionMinima == valor
                     Row(
-                        Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                            .background(if (elegida) Terracota.t50 else Blanco)
-                            .border(1.dp, if (elegida) Terracota.t500 else Borde, RoundedCornerShape(12.dp))
-                            .clickable { borrador = borrador.copy(calificacionMinima = valor) }
+                        Modifier.weight(1f).minimumInteractiveComponentSize().clip(RoundedCornerShape(12.dp))
+                            .background(if (elegida) Pizarra.t500 else Blanco)
+                            .border(1.dp, if (elegida) Pizarra.t500 else Borde, RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button) { borrador = borrador.copy(calificacionMinima = valor) }
                             .padding(vertical = 10.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(texto, style = MaterialTheme.typography.labelMedium, color = if (elegida) Terracota.t700 else Neutro.t500)
+                        Text(texto, style = MaterialTheme.typography.labelMedium, color = if (elegida) Blanco else Neutro.t500)
                         if (valor > 0) {
                             Spacer(Modifier.width(3.dp))
                             Icono(Res.drawable.ic_estrella, null, Ambar.t500, Modifier.size(13.dp))
@@ -129,7 +131,7 @@ fun FiltrosSheet(
             Seccion("Precio máximo por servicio", null)
             Text(
                 borrador.precioMaximo?.let { "Hasta ${formatearPrecio(it)} MXN" } ?: "Sin límite",
-                style = MaterialTheme.typography.titleMedium, color = Terracota.t600
+                style = MaterialTheme.typography.titleMedium, color = Pizarra.t600
             )
             Slider(
                 value = indicePrecio.toFloat(),
@@ -137,11 +139,11 @@ fun FiltrosSheet(
                 valueRange = 0f..TOPES_PRECIO.lastIndex.toFloat(),
                 steps = TOPES_PRECIO.size - 2,
                 colors = SliderDefaults.colors(
-                    thumbColor = Terracota.t500,
-                    activeTrackColor = Terracota.t500,
-                    inactiveTrackColor = Terracota.t100,
-                    activeTickColor = Terracota.t300,
-                    inactiveTickColor = Terracota.t200
+                    thumbColor = Pizarra.t500,
+                    activeTrackColor = Pizarra.t500,
+                    inactiveTrackColor = Pizarra.t100,
+                    activeTickColor = Pizarra.t300,
+                    inactiveTickColor = Pizarra.t200
                 )
             )
             Row(Modifier.fillMaxWidth()) {
@@ -173,18 +175,18 @@ private fun Seccion(titulo: String, ayuda: String?) {
 @Composable
 private fun OpcionFiltro(texto: String, elegida: Boolean, categoria: Categoria, onClick: () -> Unit) {
     Row(
-        Modifier.clip(CircleShape)
-            .background(if (elegida) Terracota.t50 else Blanco)
-            .border(1.dp, if (elegida) Terracota.t500 else Borde, CircleShape)
-            .clickable(onClick = onClick)
+        Modifier.minimumInteractiveComponentSize().clip(CircleShape)
+            .background(if (elegida) Pizarra.t500 else Blanco)
+            .border(1.dp, if (elegida) Pizarra.t500 else Borde, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icono(
             if (elegida) Res.drawable.ic_check else categoria.icono(), null,
-            if (elegida) Terracota.t600 else Neutro.t400, Modifier.size(15.dp)
+            if (elegida) Blanco else Neutro.t400, Modifier.size(15.dp)
         )
         Spacer(Modifier.width(6.dp))
-        Text(texto, style = MaterialTheme.typography.labelMedium, color = if (elegida) Terracota.t700 else Neutro.t500)
+        Text(texto, style = MaterialTheme.typography.labelMedium, color = if (elegida) Blanco else Neutro.t500)
     }
 }

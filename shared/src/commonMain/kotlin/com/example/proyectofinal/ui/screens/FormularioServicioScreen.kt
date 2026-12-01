@@ -35,9 +35,10 @@ import com.example.proyectofinal.ui.components.CabeceraFormulario
 import com.example.proyectofinal.ui.components.SeccionFormulario
 import com.example.proyectofinal.ui.components.OpcionPastilla
 import com.example.proyectofinal.ui.components.TituloCampo
+import com.example.proyectofinal.ui.theme.Error
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 /** Estado del formulario: si [existente] no es null, se edita ese servicio. */
@@ -81,12 +82,11 @@ fun FormularioServicioScreen(estado: FormularioServicioEstado, onVolver: () -> U
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             SeccionFormulario("El servicio", Res.drawable.ic_herramienta) {
-                CampoTexto("Nombre del servicio", estado.nombre, { estado.nombre = it },
-                    "Ej. Restauración de comedores rústicos", Res.drawable.ic_herramienta, estado.errores[Campo.NOMBRE_SERVICIO])
+                CampoTexto("Nombre del servicio", estado.nombre, { estado.nombre = it }, Res.drawable.ic_herramienta, estado.errores[Campo.NOMBRE_SERVICIO])
                 Spacer(Modifier.height(16.dp))
                 CampoArea(
                     "Descripción", estado.descripcion, { estado.descripcion = it },
-                    "Explica qué incluye el trabajo, materiales y tiempos estimados…",
+                    "Qué incluye el trabajo",
                     maximo = 300, error = estado.errores[Campo.DESCRIPCION],
                     ayuda = "Menciona si llevas herramienta especializada o si el cliente compra los materiales."
                 )
@@ -98,14 +98,14 @@ fun FormularioServicioScreen(estado: FormularioServicioEstado, onVolver: () -> U
                     OpcionPastilla("Precio fijo", !estado.esPrecioDesde) { estado.esPrecioDesde = false }
                 }
                 Spacer(Modifier.height(16.dp))
-                CampoPrecio("Precio aproximado", estado.precio, { estado.precio = it }, estado.errores[Campo.PRECIO], "350")
+                CampoPrecio("Precio aproximado", estado.precio, { estado.precio = it }, estado.errores[Campo.PRECIO])
                 Text(
                     if (estado.esPrecioDesde) "Los clientes entienden que el costo final depende de medidas y material."
                     else "El cliente pagará exactamente este precio.",
                     style = MaterialTheme.typography.bodySmall, color = Neutro.t300, modifier = Modifier.padding(top = 4.dp)
                 )
             }
-            estado.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t700) }
+            estado.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Error) }
         }
         BarraAccion {
             BotonPrincipal(

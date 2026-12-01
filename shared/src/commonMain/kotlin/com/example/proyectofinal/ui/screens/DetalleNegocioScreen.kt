@@ -1,5 +1,7 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,7 +64,7 @@ import com.example.proyectofinal.ui.theme.Borde
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import proyectofinal.shared.generated.resources.*
@@ -76,6 +78,7 @@ fun DetalleNegocioScreen(
     esFavorito: Boolean,
     onVolver: () -> Unit,
     onFavorito: () -> String,
+    onComoLlegar: (() -> Unit)? = null,
     onResena: (estrellas: Int, comentario: String) -> String? = { _, _ -> null }
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -109,7 +112,7 @@ fun DetalleNegocioScreen(
                 }
                 Text(
                     "Llamar", style = MaterialTheme.typography.labelLarge, color = Blanco,
-                    modifier = Modifier.clip(CircleShape).background(Neutro.t500).clickable { avisar(contacto.llamar(n)) }
+                    modifier = Modifier.clip(CircleShape).background(Pizarra.t500).clickable(role = Role.Button) { avisar(contacto.llamar(n)) }
                         .padding(horizontal = 40.dp, vertical = 14.dp)
                 )
             }
@@ -128,7 +131,7 @@ fun DetalleNegocioScreen(
                         BotonRedondo(
                             if (esFavorito) Res.drawable.ic_corazon_lleno else Res.drawable.ic_corazon,
                             if (esFavorito) "Quitar de favoritos" else "Guardar en favoritos",
-                            if (esFavorito) Terracota.t500 else Neutro.t500
+                            if (esFavorito) Pizarra.t500 else Neutro.t500
                         ) { avisar(onFavorito()) }
                     }
                 }
@@ -141,7 +144,7 @@ fun DetalleNegocioScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).offset(y = (-28).dp)
                 ) {
                     Column(Modifier.padding(18.dp)) {
-                        Etiqueta(n.categoria.nombreVisible, Terracota.t50, Terracota.t700, n.categoria.icono())
+                        Etiqueta(n.categoria.nombreVisible, Pizarra.t50, Pizarra.t700, n.categoria.icono())
                         Spacer(Modifier.height(8.dp))
                         Text(n.nombre, style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
                         Text(n.oficio, style = MaterialTheme.typography.bodyLarge, color = Neutro.t400)
@@ -158,14 +161,14 @@ fun DetalleNegocioScreen(
                         )
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            AccionContacto(Res.drawable.ic_telefono, "Llamar", "Directo", Terracota.t50, Terracota.t600, Modifier.weight(1f)) {
+                            AccionContacto(Res.drawable.ic_telefono, "Llamar", "Directo", Pizarra.t50, Pizarra.t600, Modifier.weight(1f)) {
                                 avisar(contacto.llamar(n))
                             }
                             AccionContacto(Res.drawable.ic_mensaje, "WhatsApp", "Cotizar", Oliva.t100, Oliva.t700, Modifier.weight(1f)) {
                                 avisar(contacto.whatsapp(n))
                             }
-                            AccionContacto(Res.drawable.ic_ruta, "Cómo llegar", "Google Maps", Ambar.t50, Ambar.t800, Modifier.weight(1f)) {
-                                avisar(contacto.comoLlegar(n))
+                            AccionContacto(Res.drawable.ic_ruta, "Cómo llegar", if (onComoLlegar != null) "Ver ruta" else "Google Maps", Ambar.t50, Ambar.t800, Modifier.weight(1f)) {
+                                if (onComoLlegar != null) onComoLlegar() else avisar(contacto.comoLlegar(n))
                             }
                         }
                     }
@@ -181,17 +184,17 @@ fun DetalleNegocioScreen(
                         }
                         val activa = p == pestana
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable { pestana = p }.padding(top = 10.dp),
+                            Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Tab) { pestana = p }.padding(top = 10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
                                 if (cuenta != null && cuenta > 0) "${p.titulo} ($cuenta)" else p.titulo,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (activa) Terracota.t600 else Neutro.t400,
+                                color = if (activa) Pizarra.t600 else Neutro.t400,
                                 maxLines = 1
                             )
                             Spacer(Modifier.height(8.dp))
-                            Box(Modifier.fillMaxWidth().height(2.dp).background(if (activa) Terracota.t500 else Borde))
+                            Box(Modifier.fillMaxWidth().height(2.dp).background(if (activa) Pizarra.t500 else Borde))
                         }
                     }
                 }
@@ -210,14 +213,14 @@ fun DetalleNegocioScreen(
                     item {
                         Surface(
                             onClick = { escribiendoResena = true },
-                            shape = MaterialTheme.shapes.small, color = Terracota.t50,
-                            border = BorderStroke(1.dp, Terracota.t200),
+                            shape = MaterialTheme.shapes.small, color = Pizarra.t50,
+                            border = BorderStroke(1.dp, Pizarra.t200),
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
                         ) {
                             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icono(Res.drawable.ic_editar, null, Terracota.t600, Modifier.size(18.dp))
+                                Icono(Res.drawable.ic_editar, null, Pizarra.t600, Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Escribir una reseña", style = MaterialTheme.typography.labelLarge, color = Terracota.t700)
+                                Text("Escribir una reseña", style = MaterialTheme.typography.labelLarge, color = Pizarra.t700)
                             }
                         }
                     }
@@ -247,7 +250,7 @@ fun DetalleNegocioScreen(
 @Composable
 private fun BotonRedondo(icono: DrawableResource, descripcion: String, tinta: Color, onClick: () -> Unit) {
     Box(
-        Modifier.size(42.dp).clip(CircleShape).background(Blanco).clickable(onClick = onClick),
+        Modifier.minimumInteractiveComponentSize().size(42.dp).clip(CircleShape).background(Blanco).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Icono(icono, descripcion, tinta, Modifier.size(20.dp)) }
 }
@@ -255,7 +258,7 @@ private fun BotonRedondo(icono: DrawableResource, descripcion: String, tinta: Co
 @Composable
 private fun FilaDato(icono: DrawableResource, titulo: String, detalle: String, tinta: Color = Neutro.t500) {
     Row(verticalAlignment = Alignment.Top) {
-        Icono(icono, null, Terracota.t500, Modifier.padding(top = 1.dp).size(16.dp))
+        Icono(icono, null, Pizarra.t500, Modifier.padding(top = 1.dp).size(16.dp))
         Spacer(Modifier.width(8.dp))
         Column {
             Text(titulo, style = MaterialTheme.typography.titleSmall, color = tinta)
@@ -270,7 +273,7 @@ private fun AccionContacto(
     fondo: Color, tinta: Color, modifier: Modifier, onClick: () -> Unit
 ) {
     Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(fondo).clickable(onClick = onClick).padding(vertical = 12.dp),
+        modifier.clip(RoundedCornerShape(14.dp)).background(fondo).clickable(role = Role.Button, onClick = onClick).padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icono(icono, null, tinta, Modifier.size(20.dp))
@@ -296,7 +299,7 @@ private fun TarjetaServicio(s: Servicio) = Tarjeta {
         Spacer(Modifier.height(10.dp))
         Text(
             "${if (s.esPrecioDesde) "Desde " else ""}${formatearPrecio(s.precioAprox)} MXN",
-            style = MaterialTheme.typography.titleSmall, color = Terracota.t600
+            style = MaterialTheme.typography.titleSmall, color = Pizarra.t600
         )
     }
 }

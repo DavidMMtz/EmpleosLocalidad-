@@ -39,9 +39,10 @@ import com.example.proyectofinal.ui.components.OpcionPastilla
 import com.example.proyectofinal.ui.components.TituloCampo
 import com.example.proyectofinal.ui.components.formatearHora
 import com.example.proyectofinal.ui.components.icono
+import com.example.proyectofinal.ui.theme.Error
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 /** Registro de negocio en 4 pasos (boceto 02). */
@@ -97,13 +98,11 @@ private fun PasoDatos(e: RegistroNegocioEstado) {
         "Cuéntanos sobre tu oficio o negocio",
         "Esta información ayudará a los vecinos de Jiquilpan a reconocerte y contactarte para sus encargos."
     )
-    CampoTexto("Nombre del negocio o taller", e.nombreNegocio, { e.nombreNegocio = it },
-        "Ej. Taller de Carpintería Don Chema", Res.drawable.ic_tienda, e.errores[Campo.NOMBRE_NEGOCIO])
+    CampoTexto("Nombre del negocio o taller", e.nombreNegocio, { e.nombreNegocio = it }, Res.drawable.ic_tienda, e.errores[Campo.NOMBRE_NEGOCIO])
     Text("Así aparecerá tu letrero en las búsquedas.", style = MaterialTheme.typography.bodySmall, color = Neutro.t300,
         modifier = Modifier.padding(top = 4.dp))
     Spacer(Modifier.height(16.dp))
-    CampoTexto("Tu especialidad", e.oficio, { e.oficio = it },
-        "Ej. Muebles finos de parota", Res.drawable.ic_herramienta, e.errores[Campo.OFICIO])
+    CampoTexto("Tu especialidad", e.oficio, { e.oficio = it }, Res.drawable.ic_herramienta, e.errores[Campo.OFICIO])
     Spacer(Modifier.height(20.dp))
     TituloCampo("Categoría principal")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -121,16 +120,14 @@ private fun PasoUbicacion(e: RegistroNegocioEstado, colonias: List<String>) {
         "¿Dónde ofreces tus servicios?",
         "Indica la dirección de tu taller o local, o la referencia desde donde atiendes a domicilio."
     )
-    CampoTexto("Dirección o referencia", e.direccion, { e.direccion = it },
-        "Calle Lic. Justo Sierra 142", Res.drawable.ic_ubicacion, e.errores[Campo.DIRECCION])
+    CampoTexto("Dirección o referencia", e.direccion, { e.direccion = it }, Res.drawable.ic_ubicacion, e.errores[Campo.DIRECCION])
     Spacer(Modifier.height(20.dp))
     TituloCampo("Colonia o barrio", "Elige una o escríbela")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         colonias.forEach { c -> OpcionPastilla(c, e.colonia == c) { e.colonia = if (e.colonia == c) "" else c } }
     }
     Spacer(Modifier.height(12.dp))
-    CampoTexto("Otra colonia", if (e.colonia in colonias) "" else e.colonia, { e.colonia = it },
-        "Ej. Col. Emiliano Zapata", Res.drawable.ic_ubicacion, null)
+    CampoTexto("Otra colonia", if (e.colonia in colonias) "" else e.colonia, { e.colonia = it }, Res.drawable.ic_ubicacion, null)
     Spacer(Modifier.height(20.dp))
     Aviso(Res.drawable.ic_mapa, "Así te encuentran",
         "Las tarjetas muestran tu colonia y el botón \"Cómo llegar\" abre Google Maps con tu dirección.")
@@ -145,7 +142,7 @@ private fun PasoDescripcion(e: RegistroNegocioEstado) {
     )
     CampoArea(
         "Descripción del negocio", e.descripcion, { e.descripcion = it },
-        "Soy maestro carpintero con más de 15 años de oficio en Jiquilpan. Me especializo en…",
+        "Describe tu negocio",
         maximo = 500, error = e.errores[Campo.DESCRIPCION]
     )
     Spacer(Modifier.height(12.dp))
@@ -182,30 +179,30 @@ private fun PasoHorarioContacto(e: RegistroNegocioEstado) {
         if (e.sabado || e.domingo) SelectorHoras(e.abreSabado, e.cierraSabado, { e.abreSabado = it }, { e.cierraSabado = it })
     }
     e.errores[Campo.HORARIOS]?.let {
-        Text(it, style = MaterialTheme.typography.bodySmall, color = Terracota.t700, modifier = Modifier.padding(top = 6.dp))
+        Text(it, style = MaterialTheme.typography.bodySmall, color = Error, modifier = Modifier.padding(top = 6.dp))
     }
 
     Spacer(Modifier.height(24.dp))
     TituloCampo("Contacto")
-    CampoTexto("Teléfono", e.telefono, { e.telefono = it }, "353 123 4567", Res.drawable.ic_telefono,
+    CampoTexto("Teléfono", e.telefono, { e.telefono = it }, Res.drawable.ic_telefono,
         e.errores[Campo.TELEFONO], KeyboardType.Phone)
     Spacer(Modifier.height(10.dp))
     FilaSwitch("WhatsApp con el mismo número", "Es el canal preferido para cotizaciones", e.whatsappIgual) { e.whatsappIgual = it }
     if (!e.whatsappIgual) {
         Spacer(Modifier.height(10.dp))
-        CampoTexto("WhatsApp", e.whatsapp, { e.whatsapp = it }, "353 765 4321", Res.drawable.ic_mensaje,
+        CampoTexto("WhatsApp", e.whatsapp, { e.whatsapp = it }, Res.drawable.ic_mensaje,
             e.errores[Campo.WHATSAPP], KeyboardType.Phone)
     }
 
     Spacer(Modifier.height(24.dp))
     TituloCampo("Tu cuenta para entrar")
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        CampoTexto("Tu nombre", e.nombrePersona, { e.nombrePersona = it }, "Ej. José Martínez", Res.drawable.ic_usuario, e.errores[Campo.NOMBRE])
-        CampoTexto("Correo electrónico", e.correo, { e.correo = it }, "taller@ejemplo.com", Res.drawable.ic_correo,
+        CampoTexto("Tu nombre", e.nombrePersona, { e.nombrePersona = it }, Res.drawable.ic_usuario, e.errores[Campo.NOMBRE])
+        CampoTexto("Correo electrónico", e.correo, { e.correo = it }, Res.drawable.ic_correo,
             e.errores[Campo.CORREO], KeyboardType.Email)
-        CampoTexto("Contraseña", e.contrasena, { e.contrasena = it }, "Mínimo 8 caracteres, con números", Res.drawable.ic_candado,
-            e.errores[Campo.CONTRASENA], esContrasena = true)
-        CampoTexto("Confirmar contraseña", e.confirmacion, { e.confirmacion = it }, "Repite tu contraseña", Res.drawable.ic_candado,
+        CampoTexto("Contraseña", e.contrasena, { e.contrasena = it }, Res.drawable.ic_candado,
+            e.errores[Campo.CONTRASENA], esContrasena = true, ayuda = "Mínimo 8 caracteres, con números")
+        CampoTexto("Confirmar contraseña", e.confirmacion, { e.confirmacion = it }, Res.drawable.ic_candado,
             e.errores[Campo.CONFIRMACION], esContrasena = true)
     }
     Spacer(Modifier.height(20.dp))

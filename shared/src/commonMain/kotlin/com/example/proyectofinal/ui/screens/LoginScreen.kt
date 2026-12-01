@@ -1,5 +1,7 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +50,7 @@ import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import com.example.proyectofinal.ui.theme.degradadoCalido
 import proyectofinal.shared.generated.resources.*
 
@@ -87,7 +89,15 @@ fun LoginScreen(
     onRegistro: () -> Unit,
     onCambiarRol: () -> Unit
 ) {
-    PantallaAuth(onVolver) {
+    PantallaAuth(onVolver, pie = {
+        BotonPrincipal("Iniciar sesión", onClick = { estado.enviar()?.let(onEntrar) })
+        Text(
+            "Usar cuenta de prueba",
+            style = MaterialTheme.typography.labelMedium, color = Neutro.t400,
+            modifier = Modifier.align(Alignment.CenterHorizontally).minimumInteractiveComponentSize().clip(RoundedCornerShape(8.dp))
+                .clickable(role = Role.Button) { estado.usarCuentaDemo() }.padding(horizontal = 10.dp, vertical = 8.dp)
+        )
+    }) {
         SelectorAuth(esLogin = true, onLogin = {}, onRegistro = onRegistro)
         Spacer(Modifier.height(20.dp))
         Text("¡Hola de nuevo!", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -98,40 +108,31 @@ fun LoginScreen(
             style = MaterialTheme.typography.bodyMedium, color = Neutro.t400, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
-        Row(Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable(onClick = onCambiarRol).padding(8.dp)) {
+        Row(Modifier.align(Alignment.CenterHorizontally).minimumInteractiveComponentSize().clip(CircleShape).clickable(role = Role.Button, onClick = onCambiarRol).padding(8.dp)) {
             Text(if (estado.rol == Rol.CLIENTE) "Cuenta de cliente · " else "Cuenta de negocio · ", style = MaterialTheme.typography.labelMedium, color = Neutro.t400)
-            Text("Cambiar", style = MaterialTheme.typography.labelMedium, color = Terracota.t600)
+            Text("Cambiar", style = MaterialTheme.typography.labelMedium, color = Pizarra.t600)
         }
 
         Spacer(Modifier.height(24.dp))
         CampoTexto(
             etiqueta = "Correo electrónico", valor = estado.correo, onCambio = { estado.correo = it },
-            placeholder = "ejemplo@correo.com", icono = Res.drawable.ic_correo,
+            icono = Res.drawable.ic_correo,
             error = estado.errores[Campo.CORREO], tipoTeclado = KeyboardType.Email
         )
         Spacer(Modifier.height(16.dp))
         CampoTexto(
             etiqueta = "Contraseña", valor = estado.contrasena, onCambio = { estado.contrasena = it },
-            placeholder = "Tu contraseña", icono = Res.drawable.ic_candado,
+            icono = Res.drawable.ic_candado,
             error = estado.errores[Campo.CONTRASENA], esContrasena = true
         )
 
         estado.mensaje?.let {
             Spacer(Modifier.height(14.dp))
             Text(
-                it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t800,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Terracota.t50).padding(12.dp)
+                it, style = MaterialTheme.typography.bodyMedium, color = Pizarra.t800,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Pizarra.t50).padding(12.dp)
             )
         }
 
-        Spacer(Modifier.height(22.dp))
-        BotonPrincipal("Iniciar sesión", onClick = { estado.enviar()?.let(onEntrar) }, iconoFinal = Res.drawable.ic_adelante)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Usar cuenta de prueba",
-            style = MaterialTheme.typography.labelMedium, color = Neutro.t400,
-            modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(8.dp))
-                .clickable { estado.usarCuentaDemo() }.padding(horizontal = 10.dp, vertical = 8.dp)
-        )
     }
 }

@@ -31,7 +31,7 @@ import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 /**
@@ -41,15 +41,15 @@ import proyectofinal.shared.generated.resources.*
 @Composable
 fun SinConexionScreen(onVolver: () -> Unit, onReintentar: () -> Unit, onVerGuardados: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Crema).safeDrawingPadding()) {
-        EncabezadoPantalla("", onVolver) { Etiqueta("Sin conexión", Terracota.t100, Terracota.t700, Res.drawable.ic_sin_conexion) }
+        EncabezadoPantalla("", onVolver) { Etiqueta("Sin conexión", Pizarra.t100, Pizarra.t700, Res.drawable.ic_sin_conexion) }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(16.dp))
-            Box(Modifier.size(132.dp).clip(CircleShape).background(Terracota.t100), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(132.dp).clip(CircleShape).background(Pizarra.t100), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(84.dp).clip(RoundedCornerShape(24.dp)).background(Blanco), contentAlignment = Alignment.Center) {
-                    Icono(Res.drawable.ic_sin_conexion, null, Terracota.t500, Modifier.size(42.dp))
+                    Icono(Res.drawable.ic_sin_conexion, null, Pizarra.t500, Modifier.size(42.dp))
                 }
             }
             Spacer(Modifier.height(24.dp))
