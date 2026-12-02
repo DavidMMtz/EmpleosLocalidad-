@@ -26,10 +26,11 @@ import androidx.compose.ui.unit.dp
 import com.example.proyectofinal.ui.components.BotonPrincipal
 import com.example.proyectofinal.ui.components.CampoArea
 import com.example.proyectofinal.ui.components.Icono
+import com.example.proyectofinal.ui.theme.Error
 import com.example.proyectofinal.ui.theme.Ambar
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 private val TEXTO_ESTRELLAS = listOf("", "Mala experiencia", "Regular", "Buena", "Muy buena", "Excelente")
@@ -68,10 +69,10 @@ fun ResenaSheet(nombreNegocio: String, onPublicar: (Int, String) -> String?, onC
             )
             Spacer(Modifier.height(16.dp))
             CampoArea("Comentario (opcional)", comentario, { comentario = it },
-                "¿Fue puntual? ¿Respetó el presupuesto? ¿Quedó bien el trabajo?", maximo = 500)
+                "Cuéntanos tu experiencia", maximo = 500)
             error?.let {
                 Spacer(Modifier.height(10.dp))
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t700)
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = Error)
             }
             Spacer(Modifier.height(16.dp))
             BotonPrincipal(

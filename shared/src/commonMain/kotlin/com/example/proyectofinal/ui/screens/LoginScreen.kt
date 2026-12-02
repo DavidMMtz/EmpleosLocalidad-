@@ -1,5 +1,7 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.proyectofinal.data.DatosSemilla
@@ -41,11 +44,14 @@ import com.example.proyectofinal.domain.usecase.IniciarSesionUseCase
 import com.example.proyectofinal.ui.components.BotonPrincipal
 import com.example.proyectofinal.ui.components.CampoTexto
 import com.example.proyectofinal.ui.components.Icono
+import com.example.proyectofinal.ui.components.PantallaAuth
+import com.example.proyectofinal.ui.components.SelectorAuth
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import proyectofinal.shared.generated.resources.*
 
 /** Estado del formulario de login: lo que se escribe y los errores que regresa el caso de uso. */
@@ -80,106 +86,53 @@ fun LoginScreen(
     estado: LoginEstado,
     onVolver: () -> Unit,
     onEntrar: (Usuario) -> Unit,
-    onRegistro: () -> Unit
+    onRegistro: () -> Unit,
+    onCambiarRol: () -> Unit
 ) {
-    Column(
-        Modifier.fillMaxSize().background(Crema).safeDrawingPadding().imePadding()
-            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onVolver) { Icono(Res.drawable.ic_atras, "Volver", Neutro.t500, Modifier.size(22.dp)) }
-        }
-
-        Spacer(Modifier.height(4.dp))
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Blanco).clickable(onClick = onVolver)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(Modifier.size(30.dp).clip(CircleShape).background(Terracota.t50), contentAlignment = Alignment.Center) {
-                Icono(Res.drawable.ic_usuario, null, Terracota.t500, Modifier.size(16.dp))
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Iniciando como", style = MaterialTheme.typography.bodySmall, color = Neutro.t400)
-                Text(
-                    if (estado.rol == Rol.CLIENTE) "Busco servicios (cliente)" else "Tengo un negocio u oficio",
-                    style = MaterialTheme.typography.titleSmall, color = Neutro.t500
-                )
-            }
-            Text("Cambiar rol", style = MaterialTheme.typography.labelMedium, color = Terracota.t600)
-        }
-
-        Spacer(Modifier.height(28.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icono(Res.drawable.ic_herramienta, null, Terracota.t500, Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Oficios Jiquilpan", style = MaterialTheme.typography.titleSmall, color = Terracota.t600)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text("¡Hola de nuevo!", style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
+    PantallaAuth(onVolver, pie = {
+        BotonPrincipal("Iniciar sesión", onClick = { estado.enviar()?.let(onEntrar) })
+        Text(
+            "Usar cuenta de prueba",
+            style = MaterialTheme.typography.labelMedium, color = Neutro.t400,
+            modifier = Modifier.align(Alignment.CenterHorizontally).minimumInteractiveComponentSize().clip(RoundedCornerShape(8.dp))
+                .clickable(role = Role.Button) { estado.usarCuentaDemo() }.padding(horizontal = 10.dp, vertical = 8.dp)
+        )
+    }) {
+        SelectorAuth(esLogin = true, onLogin = {}, onRegistro = onRegistro)
+        Spacer(Modifier.height(20.dp))
+        Text("¡Hola de nuevo!", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(6.dp))
         Text(
-            if (estado.rol == Rol.CLIENTE)
-                "Ingresa a tu cuenta para contactar a los mejores plomeros, herreros y artesanos de nuestra comunidad."
+            if (estado.rol == Rol.CLIENTE) "Ingresa para contactar a los mejores oficios de tu comunidad."
             else "Ingresa para administrar tus servicios, vacantes y reseñas.",
-            style = MaterialTheme.typography.bodyLarge, color = Neutro.t400
+            style = MaterialTheme.typography.bodyMedium, color = Neutro.t400, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
         )
+        Row(Modifier.align(Alignment.CenterHorizontally).minimumInteractiveComponentSize().clip(CircleShape).clickable(role = Role.Button, onClick = onCambiarRol).padding(8.dp)) {
+            Text(if (estado.rol == Rol.CLIENTE) "Cuenta de cliente · " else "Cuenta de negocio · ", style = MaterialTheme.typography.labelMedium, color = Neutro.t400)
+            Text("Cambiar", style = MaterialTheme.typography.labelMedium, color = Pizarra.t600)
+        }
 
         Spacer(Modifier.height(24.dp))
         CampoTexto(
             etiqueta = "Correo electrónico", valor = estado.correo, onCambio = { estado.correo = it },
-            placeholder = "ejemplo@correo.com", icono = Res.drawable.ic_correo,
+            icono = Res.drawable.ic_correo,
             error = estado.errores[Campo.CORREO], tipoTeclado = KeyboardType.Email
         )
         Spacer(Modifier.height(16.dp))
         CampoTexto(
             etiqueta = "Contraseña", valor = estado.contrasena, onCambio = { estado.contrasena = it },
-            placeholder = "Tu contraseña", icono = Res.drawable.ic_candado,
+            icono = Res.drawable.ic_candado,
             error = estado.errores[Campo.CONTRASENA], esContrasena = true
         )
 
         estado.mensaje?.let {
             Spacer(Modifier.height(14.dp))
             Text(
-                it, style = MaterialTheme.typography.bodyMedium, color = Terracota.t800,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Terracota.t50).padding(12.dp)
+                it, style = MaterialTheme.typography.bodyMedium, color = Pizarra.t800,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Pizarra.t50).padding(12.dp)
             )
         }
 
-        Spacer(Modifier.height(22.dp))
-        BotonPrincipal("Iniciar sesión", onClick = { estado.enviar()?.let(onEntrar) }, iconoFinal = Res.drawable.ic_adelante)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Usar cuenta de prueba",
-            style = MaterialTheme.typography.labelMedium, color = Neutro.t400,
-            modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(8.dp))
-                .clickable { estado.usarCuentaDemo() }.padding(horizontal = 10.dp, vertical = 8.dp)
-        )
-
-        Spacer(Modifier.height(18.dp))
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Oliva.t50).padding(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Icono(Res.drawable.ic_verificado, null, Oliva.t500, Modifier.size(22.dp))
-            Spacer(Modifier.width(10.dp))
-            Column {
-                Text("Red segura de confianza", style = MaterialTheme.typography.titleSmall, color = Oliva.t800)
-                Text(
-                    "Los prestadores se registran con identificación y domicilio en Jiquilpan y zonas cercanas.",
-                    style = MaterialTheme.typography.bodySmall, color = Oliva.t700
-                )
-            }
-        }
-
-        Spacer(Modifier.height(20.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text("¿Aún no tienes cuenta? ", style = MaterialTheme.typography.bodyMedium, color = Neutro.t400)
-            Text(
-                "Regístrate aquí", style = MaterialTheme.typography.labelMedium, color = Terracota.t600,
-                modifier = Modifier.clickable(onClick = onRegistro).padding(vertical = 8.dp)
-            )
-        }
     }
 }

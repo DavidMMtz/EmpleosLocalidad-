@@ -1,11 +1,19 @@
 package com.example.proyectofinal.ui.components
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.draw.shadow
+import com.example.proyectofinal.ui.theme.Error
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,9 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -36,7 +41,7 @@ import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Borde
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import org.jetbrains.compose.resources.DrawableResource
 import proyectofinal.shared.generated.resources.*
 
@@ -58,12 +63,12 @@ fun IndicadorPasos(actual: Int, total: Int, nombre: String) {
             repeat(total) { i ->
                 Box(
                     Modifier.weight(1f).height(6.dp).clip(CircleShape)
-                        .background(if (i < actual) Terracota.t500 else Terracota.t100)
+                        .background(if (i < actual) Pizarra.t500 else Pizarra.t100)
                 )
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text("Paso $actual de $total · $nombre", style = MaterialTheme.typography.labelMedium, color = Terracota.t600)
+        Text("Paso $actual de $total · $nombre", style = MaterialTheme.typography.labelMedium, color = Pizarra.t600)
     }
 }
 
@@ -94,16 +99,16 @@ fun CampoArea(
             value = valor,
             onValueChange = { if (it.length <= maximo) onCambio(it) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
-            placeholder = { Text(placeholder) },
+            placeholder = { Placeholder(placeholder) },
             isError = error != null,
-            shape = MaterialTheme.shapes.small,
+            shape = RoundedCornerShape(20.dp),
             textStyle = MaterialTheme.typography.bodyLarge,
             colors = coloresCampo()
         )
         val nota = error ?: ayuda
         if (nota != null) {
             Spacer(Modifier.height(4.dp))
-            Text(nota, style = MaterialTheme.typography.bodySmall, color = if (error != null) Terracota.t700 else Neutro.t300)
+            Text(nota, style = MaterialTheme.typography.bodySmall, color = if (error != null) Error else Neutro.t300)
         }
     }
 }
@@ -119,17 +124,17 @@ fun CampoPrecio(etiqueta: String, valor: String, onCambio: (String) -> Unit, err
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             isError = error != null,
-            placeholder = { Text(placeholder) },
+            placeholder = { Placeholder(placeholder) },
             prefix = { Text("$ ", color = Neutro.t400) },
             suffix = { Text("MXN", color = Neutro.t400) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = MaterialTheme.shapes.small,
+            shape = CircleShape,
             textStyle = MaterialTheme.typography.bodyLarge,
             colors = coloresCampo()
         )
         if (error != null) {
             Spacer(Modifier.height(4.dp))
-            Text(error, style = MaterialTheme.typography.bodySmall, color = Terracota.t700)
+            Text(error, style = MaterialTheme.typography.bodySmall, color = Error)
         }
     }
 }
@@ -138,19 +143,19 @@ fun CampoPrecio(etiqueta: String, valor: String, onCambio: (String) -> Unit, err
 @Composable
 fun OpcionPastilla(texto: String, elegida: Boolean, icono: DrawableResource? = null, onClick: () -> Unit) {
     Row(
-        Modifier.clip(CircleShape)
-            .background(if (elegida) Terracota.t50 else Blanco)
-            .border(1.dp, if (elegida) Terracota.t500 else Borde, CircleShape)
-            .clickable(onClick = onClick)
+        Modifier.minimumInteractiveComponentSize().clip(CircleShape)
+            .background(if (elegida) Pizarra.t500 else Blanco)
+            .border(1.dp, if (elegida) Pizarra.t500 else Borde, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val ic = if (elegida) Res.drawable.ic_check else icono
         if (ic != null) {
-            Icono(ic, null, if (elegida) Terracota.t600 else Neutro.t400, Modifier.size(15.dp))
+            Icono(ic, null, if (elegida) Blanco else Neutro.t400, Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(texto, style = MaterialTheme.typography.labelMedium, color = if (elegida) Terracota.t700 else Neutro.t500)
+        Text(texto, style = MaterialTheme.typography.labelMedium, color = if (elegida) Blanco else Neutro.t500)
     }
 }
 
@@ -158,8 +163,8 @@ fun OpcionPastilla(texto: String, elegida: Boolean, icono: DrawableResource? = n
 @Composable
 fun FilaSwitch(titulo: String, descripcion: String?, activo: Boolean, onCambio: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Blanco)
-            .border(1.dp, Borde, RoundedCornerShape(14.dp)).clickable { onCambio(!activo) }
+        Modifier.fillMaxWidth().minimumInteractiveComponentSize().clip(RoundedCornerShape(14.dp)).background(Blanco)
+            .border(1.dp, Borde, RoundedCornerShape(14.dp)).clickable(role = Role.Switch) { onCambio(!activo) }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -184,8 +189,8 @@ fun coloresSwitch() = SwitchDefaults.colors(
 /** Aviso de color suave con icono (consejos, confianza, comisiones). */
 @Composable
 fun Aviso(icono: DrawableResource, titulo: String, texto: String, verde: Boolean = true) {
-    val fondo = if (verde) Oliva.t50 else Terracota.t50
-    val tinta = if (verde) Oliva.t700 else Terracota.t700
+    val fondo = if (verde) Oliva.t50 else Pizarra.t50
+    val tinta = if (verde) Oliva.t700 else Pizarra.t700
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(fondo).padding(14.dp),
         verticalAlignment = Alignment.Top
@@ -208,21 +213,48 @@ enum class PestanaNegocio(val titulo: String, val icono: DrawableResource) {
 }
 
 @Composable
-fun BarraInferiorNegocio(actual: PestanaNegocio, onSeleccion: (PestanaNegocio) -> Unit) {
-    NavigationBar(containerColor = Blanco, tonalElevation = 0.dp) {
-        PestanaNegocio.entries.forEach { p ->
-            val activa = p == actual
-            NavigationBarItem(
-                selected = activa,
-                onClick = { onSeleccion(p) },
-                icon = { Icono(p.icono, null, if (activa) Terracota.t500 else Neutro.t300, Modifier.size(22.dp)) },
-                label = { Text(p.titulo, style = MaterialTheme.typography.labelSmall) },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Terracota.t50,
-                    selectedTextColor = Terracota.t500,
-                    unselectedTextColor = Neutro.t300
-                )
-            )
+fun BarraInferiorNegocio(actual: PestanaNegocio, onSeleccion: (PestanaNegocio) -> Unit) =
+    BarraFlotante(PestanaNegocio.entries, actual, { it.icono }, { it.titulo }, onSeleccion)
+
+/** Cabecera de formularios de oferta: degradado, botón volver blanco y título con una línea de contexto. */
+@Composable
+fun CabeceraFormulario(titulo: String, subtitulo: String, onVolver: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+            .degradadoCalido().statusBarsPadding().padding(start = 12.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onVolver, modifier = Modifier.size(48.dp).clip(CircleShape).background(Blanco)) {
+            Icono(Res.drawable.ic_atras, "Volver", Neutro.t500, Modifier.size(22.dp))
         }
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(titulo, style = MaterialTheme.typography.headlineSmall, color = Blanco)
+            Text(subtitulo, style = MaterialTheme.typography.bodySmall, color = Pizarra.t100)
+        }
+    }
+}
+
+/** Tarjeta que agrupa los campos de un tema del formulario, con su título e icono. */
+@Composable
+fun SeccionFormulario(titulo: String, icono: DrawableResource, contenido: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Blanco).padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(Pizarra.t50), contentAlignment = Alignment.Center) {
+                Icono(icono, null, Pizarra.t600, Modifier.size(17.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(titulo, style = MaterialTheme.typography.titleLarge, color = Neutro.t500)
+        }
+        Spacer(Modifier.height(14.dp))
+        contenido()
+    }
+}
+
+/** Barra inferior fija con la acción principal del formulario. */
+@Composable
+fun BarraAccion(contenido: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().shadow(12.dp).background(Blanco).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        contenido()
     }
 }

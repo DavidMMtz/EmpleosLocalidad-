@@ -1,5 +1,7 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,12 +39,14 @@ import com.example.proyectofinal.domain.usecase.ValidarFormularioUseCase
 import com.example.proyectofinal.ui.components.Aviso
 import com.example.proyectofinal.ui.components.BotonPrincipal
 import com.example.proyectofinal.ui.components.CampoTexto
-import com.example.proyectofinal.ui.components.EncabezadoPantalla
+import com.example.proyectofinal.ui.components.PantallaAuth
+import com.example.proyectofinal.ui.components.SelectorAuth
 import com.example.proyectofinal.ui.components.Etiqueta
+import com.example.proyectofinal.ui.theme.Error
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 /** Estado del formulario de registro de cliente. */
@@ -91,28 +95,31 @@ fun RegistroClienteScreen(
     onIniciarSesion: () -> Unit,
     onTerminos: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize().background(Crema).safeDrawingPadding().imePadding()) {
-        EncabezadoPantalla("", onVolver) { Etiqueta("Cuenta de cliente · Jiquilpan", Oliva.t100, Oliva.t700, Res.drawable.ic_usuario) }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
-            Aviso(Res.drawable.ic_tienda, "Red comunitaria de oficios", "Conectamos vecinos con maestros carpinteros, herreros y plomeros locales.", verde = false)
-            Spacer(Modifier.height(20.dp))
-            Text("Crea tu cuenta", style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Guarda tus oficios de confianza y deja reseñas a los negocios de tu colonia.",
-                style = MaterialTheme.typography.bodyLarge, color = Neutro.t400
-            )
-            Spacer(Modifier.height(20.dp))
+    PantallaAuth(onVolver, pie = {
+        BotonPrincipal("Crear cuenta", onClick = { estado.enviar()?.let(onCreada) }, iconoFinal = Res.drawable.ic_adelante)
+    }) {
+        SelectorAuth(esLogin = false, onLogin = onIniciarSesion, onRegistro = {})
+        Spacer(Modifier.height(20.dp))
+        Text("Crea tu cuenta", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Guarda tus oficios de confianza y deja reseñas a los negocios de tu colonia.",
+            style = MaterialTheme.typography.bodyMedium, color = Neutro.t400,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(20.dp))
+        run {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                CampoTexto("Nombre completo", estado.nombre, { estado.nombre = it }, "Ej. Laura Gómez Navarro",
+                CampoTexto("Nombre completo", estado.nombre, { estado.nombre = it },
                     Res.drawable.ic_usuario, estado.errores[Campo.NOMBRE])
-                CampoTexto("Correo electrónico", estado.correo, { estado.correo = it }, "laura@ejemplo.com",
+                CampoTexto("Correo electrónico", estado.correo, { estado.correo = it },
                     Res.drawable.ic_correo, estado.errores[Campo.CORREO], KeyboardType.Email)
-                CampoTexto("Teléfono celular (WhatsApp)", estado.telefono, { estado.telefono = it }, "353 123 4567",
+                CampoTexto("Teléfono celular (WhatsApp)", estado.telefono, { estado.telefono = it },
                     Res.drawable.ic_telefono, estado.errores[Campo.TELEFONO], KeyboardType.Phone)
-                CampoTexto("Contraseña", estado.contrasena, { estado.contrasena = it }, "Mínimo 8 caracteres, con números",
-                    Res.drawable.ic_candado, estado.errores[Campo.CONTRASENA], esContrasena = true)
-                CampoTexto("Confirmar contraseña", estado.confirmacion, { estado.confirmacion = it }, "Repite tu contraseña",
+                CampoTexto("Contraseña", estado.contrasena, { estado.contrasena = it },
+                    Res.drawable.ic_candado, estado.errores[Campo.CONTRASENA], esContrasena = true,
+                    ayuda = "Mínimo 8 caracteres, con números")
+                CampoTexto("Confirmar contraseña", estado.confirmacion, { estado.confirmacion = it },
                     Res.drawable.ic_candado, estado.errores[Campo.CONFIRMACION], esContrasena = true)
             }
             Spacer(Modifier.height(10.dp))
@@ -120,28 +127,15 @@ fun RegistroClienteScreen(
                 Checkbox(
                     checked = estado.aceptaTerminos,
                     onCheckedChange = { estado.aceptaTerminos = it },
-                    colors = CheckboxDefaults.colors(checkedColor = Terracota.t500)
+                    colors = CheckboxDefaults.colors(checkedColor = Pizarra.t500)
                 )
                 Text("Acepto los ", style = MaterialTheme.typography.bodyMedium, color = Neutro.t500)
                 Text(
-                    "términos y la convivencia vecinal", style = MaterialTheme.typography.labelMedium, color = Terracota.t600,
-                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onTerminos).padding(vertical = 6.dp)
+                    "términos y la convivencia vecinal", style = MaterialTheme.typography.labelMedium, color = Pizarra.t600,
+                    modifier = Modifier.minimumInteractiveComponentSize().clip(RoundedCornerShape(6.dp)).clickable(role = Role.Button, onClick = onTerminos).padding(vertical = 6.dp)
                 )
             }
-            estado.errorTerminos?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Terracota.t700) }
-            Spacer(Modifier.height(16.dp))
-            BotonPrincipal("Crear cuenta", onClick = { estado.enviar()?.let(onCreada) }, iconoFinal = Res.drawable.ic_adelante)
-            Spacer(Modifier.height(16.dp))
-            Aviso(Res.drawable.ic_verificado, "Vecinos de confianza", "Protegemos la seguridad de cada hogar y oficio registrado en Jiquilpan.")
-            Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Text("¿Ya tienes cuenta? ", style = MaterialTheme.typography.bodyMedium, color = Neutro.t400)
-                Text(
-                    "Inicia sesión", style = MaterialTheme.typography.labelMedium, color = Terracota.t600,
-                    modifier = Modifier.clickable(onClick = onIniciarSesion).padding(vertical = 8.dp)
-                )
-            }
-            Spacer(Modifier.height(12.dp))
+            estado.errorTerminos?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Error) }
         }
     }
 }

@@ -31,7 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.theme.Blanco
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import kotlinx.coroutines.delay
 import proyectofinal.shared.generated.resources.*
 
@@ -48,7 +49,7 @@ fun SplashScreen(onTerminar: () -> Unit) {
         onTerminar()
     }
     Box(
-        Modifier.fillMaxSize().background(Terracota.t500).safeDrawingPadding(),
+        Modifier.fillMaxSize().degradadoCalido().safeDrawingPadding(),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -56,14 +57,14 @@ fun SplashScreen(onTerminar: () -> Unit) {
             modifier = Modifier.alpha(aparicion.value).scale(0.9f + 0.1f * aparicion.value)
         ) {
             Box(
-                Modifier.size(132.dp).clip(CircleShape).background(Terracota.t400),
+                Modifier.size(132.dp).clip(CircleShape).background(Pizarra.t400),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     Modifier.size(88.dp).clip(RoundedCornerShape(24.dp)).background(Blanco),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icono(Res.drawable.ic_herramienta, null, Terracota.t500, Modifier.size(44.dp))
+                    Icono(Res.drawable.ic_herramienta, null, Pizarra.t500, Modifier.size(44.dp))
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -72,7 +73,7 @@ fun SplashScreen(onTerminar: () -> Unit) {
             Text(
                 "Talento y confianza en nuestra comunidad",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Terracota.t100,
+                color = Pizarra.t100,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(18.dp))
@@ -94,7 +95,7 @@ fun SplashScreen(onTerminar: () -> Unit) {
         ) {
             CircularProgressIndicator(color = Blanco, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
             Spacer(Modifier.height(14.dp))
-            Text("Jiquilpan, Michoacán", style = MaterialTheme.typography.labelSmall, color = Terracota.t100)
+            Text("Jiquilpan, Michoacán", style = MaterialTheme.typography.labelSmall, color = Pizarra.t100)
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,6 +30,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +57,7 @@ import com.example.proyectofinal.ui.components.BarraInferiorNegocio
 import com.example.proyectofinal.ui.components.EstadoVacio
 import com.example.proyectofinal.ui.components.Estrellas
 import com.example.proyectofinal.ui.components.Etiqueta
+import com.example.proyectofinal.ui.components.Placeholder
 import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.components.PestanaNegocio
 import com.example.proyectofinal.ui.components.coloresCampo
@@ -65,7 +69,8 @@ import com.example.proyectofinal.ui.theme.Borde
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import kotlinx.coroutines.launch
 import proyectofinal.shared.generated.resources.*
 
@@ -103,6 +108,7 @@ fun PrincipalNegocioScreen(
 
     Scaffold(
         containerColor = Crema,
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = { BarraInferiorNegocio(pestana, onPestana) },
         floatingActionButton = {
@@ -113,7 +119,7 @@ fun PrincipalNegocioScreen(
             }
         }
     ) { relleno ->
-        Box(Modifier.fillMaxSize().padding(relleno)) {
+        Box(Modifier.fillMaxSize().padding(relleno).then(if (pestana == PestanaNegocio.AJUSTES) Modifier else Modifier.statusBarsPadding())) {
             if (pestana == PestanaNegocio.AJUSTES) {
                 ajustes()
             } else if (negocio == null) {
@@ -140,9 +146,9 @@ fun PrincipalNegocioScreen(
 private fun BotonFlotante(texto: String, onClick: () -> Unit) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        containerColor = Terracota.t500,
+        containerColor = Pizarra.t500,
         contentColor = Blanco,
-        shape = RoundedCornerShape(16.dp),
+        shape = CircleShape,
         icon = { Icono(Res.drawable.ic_mas, null, Blanco, Modifier.size(20.dp)) },
         text = { Text(texto, style = MaterialTheme.typography.labelLarge) }
     )
@@ -170,20 +176,22 @@ private fun PanelContenido(
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).degradadoCalido().padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Hola, ${usuario.nombre.substringBefore(' ')}", style = MaterialTheme.typography.bodyMedium, color = Neutro.t400)
-                    Text(negocio.nombre, style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
+                    Text("Hola, ${usuario.nombre.substringBefore(' ')}", style = MaterialTheme.typography.bodyMedium, color = Pizarra.t100)
+                    Text(negocio.nombre, style = MaterialTheme.typography.displaySmall, color = Blanco)
                     Spacer(Modifier.height(6.dp))
                     Etiqueta(
                         if (abierto) "Abierto ahora" else "Cerrado ahora",
-                        if (abierto) Oliva.t100 else Neutro.t50,
-                        if (abierto) Oliva.t700 else Neutro.t400,
+                        Blanco, if (abierto) Oliva.t700 else Neutro.t400,
                         Res.drawable.ic_reloj
                     )
                 }
-                Box(Modifier.size(52.dp).clip(CircleShape).background(Terracota.t100), contentAlignment = Alignment.Center) {
-                    Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.headlineSmall, color = Terracota.t700)
+                Box(Modifier.size(52.dp).clip(CircleShape).background(Blanco.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                    Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.headlineSmall, color = Blanco)
                 }
             }
         }
@@ -218,11 +226,11 @@ private fun PanelContenido(
                 onClick = { onVerPerfil(negocio.id) },
                 shape = MaterialTheme.shapes.small,
                 color = Blanco,
-                border = BorderStroke(1.dp, Borde),
+                shadowElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icono(Res.drawable.ic_ojo, null, Terracota.t500, Modifier.size(20.dp))
+                    Icono(Res.drawable.ic_ojo, null, Pizarra.t500, Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text("Ver mi perfil como lo ven los vecinos", style = MaterialTheme.typography.labelLarge, color = Neutro.t500, modifier = Modifier.weight(1f))
                     Icono(Res.drawable.ic_adelante, null, Neutro.t400, Modifier.size(18.dp))
@@ -260,14 +268,14 @@ private fun PanelContenido(
 @Composable
 private fun AccionRapida(titulo: String, subtitulo: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(Terracota.t500).clickable(onClick = onClick).padding(14.dp)
+        modifier.clip(RoundedCornerShape(16.dp)).background(Pizarra.t500).clickable(role = Role.Button, onClick = onClick).padding(14.dp)
     ) {
-        Box(Modifier.size(32.dp).clip(CircleShape).background(Terracota.t400), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).clip(CircleShape).background(Pizarra.t400), contentAlignment = Alignment.Center) {
             Icono(Res.drawable.ic_mas, null, Blanco, Modifier.size(20.dp))
         }
         Spacer(Modifier.height(10.dp))
         Text(titulo, style = MaterialTheme.typography.titleMedium, color = Blanco)
-        Text(subtitulo, style = MaterialTheme.typography.bodySmall, color = Terracota.t100)
+        Text(subtitulo, style = MaterialTheme.typography.bodySmall, color = Pizarra.t100)
     }
 }
 
@@ -275,7 +283,7 @@ private fun AccionRapida(titulo: String, subtitulo: String, modifier: Modifier, 
 private fun Metrica(valor: String, etiqueta: String, modifier: Modifier, onClick: (() -> Unit)?) {
     Column(
         modifier.clip(RoundedCornerShape(16.dp)).background(Blanco)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(16.dp)
     ) {
         Text(valor, style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
@@ -285,7 +293,7 @@ private fun Metrica(valor: String, etiqueta: String, modifier: Modifier, onClick
 
 @Composable
 private fun Tarjeta(contenido: @Composable () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.medium, color = Blanco, border = BorderStroke(1.dp, Borde), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = Blanco, shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
         Box(Modifier.padding(16.dp)) { contenido() }
     }
 }
@@ -320,7 +328,7 @@ private fun ServiciosContenido(
             item {
                 OutlinedTextField(
                     value = busqueda, onValueChange = { busqueda = it }, singleLine = true,
-                    placeholder = { Text("Buscar en mis servicios") },
+                    placeholder = { Placeholder("Buscar en mis servicios") },
                     leadingIcon = { Icono(Res.drawable.ic_buscar, null, Neutro.t300) },
                     modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, colors = coloresCampo()
                 )
@@ -364,7 +372,7 @@ private fun TarjetaServicioNegocio(s: Servicio, onEditar: () -> Unit, onActivo: 
                         Text(s.descripcion, style = MaterialTheme.typography.bodySmall, color = Neutro.t400, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                IconButton(onClick = onEditar, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onEditar) {
                     Icono(Res.drawable.ic_editar, "Editar ${s.nombre}", Neutro.t400, Modifier.size(18.dp))
                 }
             }
@@ -372,7 +380,7 @@ private fun TarjetaServicioNegocio(s: Servicio, onEditar: () -> Unit, onActivo: 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${if (s.esPrecioDesde) "Desde " else ""}${formatearPrecio(s.precioAprox)} MXN",
-                    style = MaterialTheme.typography.titleSmall, color = Terracota.t600, modifier = Modifier.weight(1f)
+                    style = MaterialTheme.typography.titleSmall, color = Pizarra.t600, modifier = Modifier.weight(1f)
                 )
                 Text(if (s.activo) "Visible" else "Oculto", style = MaterialTheme.typography.labelSmall, color = Neutro.t400)
                 Spacer(Modifier.width(8.dp))
@@ -429,7 +437,7 @@ private fun TarjetaVacanteNegocio(v: Vacante, onActiva: (Boolean) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     v.sueldoAprox?.let { "Sueldo aprox. ${formatearPrecio(it)} MXN" } ?: "Sueldo a tratar",
-                    style = MaterialTheme.typography.titleSmall, color = Terracota.t600, modifier = Modifier.weight(1f)
+                    style = MaterialTheme.typography.titleSmall, color = Pizarra.t600, modifier = Modifier.weight(1f)
                 )
                 Text(if (v.activa) "Abierta" else "Cerrada", style = MaterialTheme.typography.labelSmall, color = Neutro.t400)
                 Spacer(Modifier.width(8.dp))

@@ -1,9 +1,12 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -27,6 +31,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.draw.shadow
+import com.example.proyectofinal.ui.components.CabeceraPantalla
+import com.example.proyectofinal.ui.components.CategoriaCircular
+import com.example.proyectofinal.ui.components.TarjetaPopular
+import com.example.proyectofinal.ui.theme.Ambar
+import com.example.proyectofinal.ui.theme.solapar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,7 +69,8 @@ import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import kotlinx.coroutines.launch
 import proyectofinal.shared.generated.resources.*
 
@@ -78,6 +90,8 @@ fun PrincipalScreen(
     onOfrecerServicio: () -> Unit,
     onCerrarSesion: () -> Unit,
     onElegirColonia: () -> Unit,
+    rutaA: String?,
+    onRutaConsumida: () -> Unit,
     ajustes: @Composable () -> Unit
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -88,20 +102,9 @@ fun PrincipalScreen(
 
     Scaffold(
         containerColor = Crema,
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = { BarraInferior(pestana, onPestana) },
-        floatingActionButton = {
-            if (pestana == PestanaCliente.EXPLORAR && sesion.usuario == null) {
-                ExtendedFloatingActionButton(
-                    onClick = onOfrecerServicio,
-                    containerColor = Terracota.t600,
-                    contentColor = Blanco,
-                    shape = RoundedCornerShape(16.dp),
-                    icon = { Icono(Res.drawable.ic_herramienta, null, Blanco, Modifier.size(18.dp)) },
-                    text = { Text("Ofrecer servicio", style = MaterialTheme.typography.labelLarge) }
-                )
-            }
-        }
     ) { relleno ->
         Box(Modifier.fillMaxSize().padding(relleno)) {
             when (pestana) {
@@ -111,27 +114,29 @@ fun PrincipalScreen(
                     favoritos = sesion.favoritos,
                     onAbrir = onAbrirNegocio,
                     onFavorito = { avisar(sesion.alternarFavorito(it)) },
-                    onMensaje = { avisar(contacto.whatsapp(it)) },
                     onLlamar = { avisar(contacto.llamar(it)) },
-                    onFiltros = { mostrarFiltros = true }
+                    onFiltros = { mostrarFiltros = true },
+                    onAvatar = { if (sesion.usuario == null) onIniciarSesion() },
+                    onOfrecerServicio = onOfrecerServicio
                 )
-                PestanaCliente.MAPA -> MapaColoniasContenido(
+                PestanaCliente.MAPA -> ConCabecera("Oficios por colonia") { MapaColoniasContenido(
                     negocios = remember { container.obtenerNegocios() },
                     coloniaPreferida = explorar.coloniaPreferida,
                     onAbrir = onAbrirNegocio,
                     onComoLlegar = { avisar(contacto.comoLlegar(it)) },
-                    onElegirColonia = onElegirColonia
-                )
-                PestanaCliente.FAVORITOS -> FavoritosContenido(
+                    onElegirColonia = onElegirColonia,
+                    rutaA = rutaA,
+                    onRutaConsumida = onRutaConsumida
+                ) }
+                PestanaCliente.FAVORITOS -> ConCabecera("Mis favoritos") { FavoritosContenido(
                     container, sesion,
                     onAbrir = onAbrirNegocio,
                     onIniciarSesion = onIniciarSesion,
                     onExplorar = { onPestana(PestanaCliente.EXPLORAR) },
                     onFavorito = { avisar(sesion.alternarFavorito(it)) },
-                    onMensaje = { avisar(contacto.whatsapp(it)) },
                     onLlamar = { avisar(contacto.llamar(it)) },
                     abierto = explorar::abierto
-                )
+                ) }
                 PestanaCliente.AJUSTES -> ajustes()
             }
         }
@@ -148,75 +153,116 @@ fun PrincipalScreen(
 }
 
 @Composable
+private fun ConCabecera(titulo: String, contenido: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        CabeceraPantalla(titulo)
+        Box(Modifier.weight(1f)) { contenido() }
+    }
+}
+
+@Composable
 private fun ExplorarContenido(
     estado: ExplorarEstado,
     usuario: Usuario?,
     favoritos: Set<String>,
     onAbrir: (String) -> Unit,
     onFavorito: (String) -> Unit,
-    onMensaje: (Negocio) -> Unit,
     onLlamar: (Negocio) -> Unit,
-    onFiltros: () -> Unit
+    onFiltros: () -> Unit,
+    onAvatar: () -> Unit,
+    onOfrecerServicio: () -> Unit
 ) {
     val resultados = estado.resultados
+    val lado = Modifier.padding(horizontal = 20.dp)
+    val sinFiltros = estado.texto.isBlank() && estado.filtrosActivos == 0 && estado.categoriaRapida == null
+    val colores = listOf(Pizarra.t500, Ambar.t500, Oliva.t500, Neutro.t500)
     LazyColumn(
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Terracota.t500), contentAlignment = Alignment.Center) {
-                    Icono(Res.drawable.ic_herramienta, null, Blanco, Modifier.size(18.dp))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text("Explorar", style = MaterialTheme.typography.titleLarge, color = Neutro.t500, modifier = Modifier.weight(1f))
-                Box(Modifier.size(34.dp).clip(CircleShape).background(Terracota.t100), contentAlignment = Alignment.Center) {
-                    if (usuario != null) {
-                        Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.titleSmall, color = Terracota.t700)
-                    } else {
-                        Icono(Res.drawable.ic_usuario, "Invitado", Terracota.t600, Modifier.size(18.dp))
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                    .degradadoCalido().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = if (usuario == null) 56.dp else 20.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(Blanco.copy(alpha = 0.22f)).clickable(role = Role.Button, onClick = onAvatar),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (usuario != null) Text(usuario.nombre.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = Blanco)
+                        else Icono(Res.drawable.ic_usuario, "Iniciar sesión", Blanco, Modifier.size(20.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Bienvenido de vuelta", style = MaterialTheme.typography.bodySmall, color = Pizarra.t100)
+                        Text(usuario?.nombre ?: "Invitado", style = MaterialTheme.typography.titleLarge, color = Blanco)
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icono(Res.drawable.ic_ubicacion, null, Pizarra.t100, Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Jiquilpan de Juárez, Mich.", style = MaterialTheme.typography.labelMedium, color = Pizarra.t100)
+                }
+                Spacer(Modifier.height(16.dp))
+                BarraBusqueda(estado.texto, { estado.texto = it }, estado.filtrosActivos, onFiltros)
+            }
+        }
+        // La tarjeta que monta sobre la cabecera es solo la invitación a publicar para invitados
+        if (usuario == null) item {
+            Row(
+                lado.solapar(36.dp).fillMaxWidth().shadow(8.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
+                    .background(Blanco).padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("¿Tienes un oficio?", style = MaterialTheme.typography.titleLarge, color = Neutro.t500)
+                    Text(
+                        "Publica tus servicios gratis y consigue clientes en tu colonia.",
+                        style = MaterialTheme.typography.bodySmall, color = Neutro.t400
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Ofrecer servicio", style = MaterialTheme.typography.labelMedium, color = Blanco,
+                        modifier = Modifier.clip(CircleShape).background(Pizarra.t500).clickable(role = Role.Button, onClick = onOfrecerServicio)
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.size(64.dp).clip(CircleShape).degradadoCalido(), contentAlignment = Alignment.Center) {
+                    Icono(Res.drawable.ic_herramienta, null, Blanco, Modifier.size(30.dp))
+                }
             }
         }
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icono(Res.drawable.ic_ubicacion, null, Terracota.t500, Modifier.size(14.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("Jiquilpan de Juárez, Mich.", style = MaterialTheme.typography.labelMedium, color = Neutro.t400)
-            }
+            Text("Categorías", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = lado)
             Spacer(Modifier.height(6.dp))
-            Text(
-                usuario?.let { "Hola, ${it.nombre.substringBefore(' ')}. ¿Qué necesitas hoy?" } ?: "Hola, ¿qué necesitas hoy?",
-                style = MaterialTheme.typography.displaySmall, color = Neutro.t500
-            )
-        }
-        item { BarraBusqueda(estado.texto, { estado.texto = it }, estado.filtrosActivos, onFiltros) }
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { ChipCategoria("Todos", null, estado.filtros.categorias.isEmpty()) { estado.elegirCategoria(null) } }
-                items(Categoria.entries) { cat ->
-                    ChipCategoria(cat.nombreVisible, cat.icono(), estado.categoriaRapida == cat) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 16.dp)) {
+                item { CategoriaCircular("Todos", Res.drawable.ic_explorar, colores[0], estado.filtros.categorias.isEmpty()) { estado.elegirCategoria(null) } }
+                itemsIndexed(Categoria.entries) { i, cat ->
+                    CategoriaCircular(cat.nombreVisible, cat.icono(), colores[(i + 1) % colores.size], estado.categoriaRapida == cat) {
                         estado.elegirCategoria(if (estado.categoriaRapida == cat) null else cat)
                     }
                 }
             }
         }
-        item {
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Oliva.t50).padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icono(Res.drawable.ic_verificado, null, Oliva.t500, Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text("Directorio de Jiquilpan y la Ciénega", style = MaterialTheme.typography.titleSmall, color = Oliva.t800)
-                    Text("Trato directo, sin comisiones.", style = MaterialTheme.typography.bodySmall, color = Oliva.t700)
+        if (sinFiltros && resultados.isNotEmpty()) {
+            item {
+                Text("Populares", style = MaterialTheme.typography.headlineSmall, color = Neutro.t500, modifier = lado)
+                Spacer(Modifier.height(10.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp)
+                ) {
+                    items(resultados.sortedByDescending { it.calificacion.promedio }.take(6), key = { it.negocio.id }) { r ->
+                        TarjetaPopular(r) { onAbrir(r.negocio.id) }
+                    }
                 }
             }
         }
-        item { EncabezadoLista(estado, resultados.size) }
+        item { Box(lado) { EncabezadoLista(estado, resultados.size) } }
         if (resultados.isEmpty()) {
             item {
                 EstadoVacio(
@@ -229,15 +275,16 @@ private fun ExplorarContenido(
             }
         } else {
             items(resultados, key = { it.negocio.id }) { r ->
-                TarjetaNegocio(
-                    resumen = r,
-                    abierto = estado.abierto(r),
-                    esFavorito = r.negocio.id in favoritos,
-                    onAbrir = { onAbrir(r.negocio.id) },
-                    onFavorito = { onFavorito(r.negocio.id) },
-                    onMensaje = { onMensaje(r.negocio) },
-                    onLlamar = { onLlamar(r.negocio) }
-                )
+                Box(lado) {
+                    TarjetaNegocio(
+                        resumen = r,
+                        abierto = estado.abierto(r),
+                        esFavorito = r.negocio.id in favoritos,
+                        onAbrir = { onAbrir(r.negocio.id) },
+                        onFavorito = { onFavorito(r.negocio.id) },
+                        onLlamar = { onLlamar(r.negocio) }
+                    )
+                }
             }
         }
     }
@@ -256,7 +303,7 @@ private fun EncabezadoLista(estado: ExplorarEstado, total: Int) {
         }
         Box {
             Row(
-                Modifier.clip(RoundedCornerShape(10.dp)).background(Blanco).clickable { menu = true }
+                Modifier.minimumInteractiveComponentSize().clip(RoundedCornerShape(10.dp)).background(Blanco).clickable(role = Role.Button) { menu = true }
                     .padding(horizontal = 10.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -270,7 +317,7 @@ private fun EncabezadoLista(estado: ExplorarEstado, total: Int) {
                         text = { Text(o.nombreVisible, style = MaterialTheme.typography.bodyMedium) },
                         onClick = { estado.orden = o; menu = false },
                         trailingIcon = if (o == estado.orden) {
-                            { Icono(Res.drawable.ic_check, null, Terracota.t500, Modifier.size(16.dp)) }
+                            { Icono(Res.drawable.ic_check, null, Pizarra.t500, Modifier.size(16.dp)) }
                         } else null
                     )
                 }
@@ -287,7 +334,6 @@ private fun FavoritosContenido(
     onIniciarSesion: () -> Unit,
     onExplorar: () -> Unit,
     onFavorito: (String) -> Unit,
-    onMensaje: (Negocio) -> Unit,
     onLlamar: (Negocio) -> Unit,
     abierto: (NegocioResumen) -> Boolean
 ) {
@@ -317,7 +363,6 @@ private fun FavoritosContenido(
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Text("Mis favoritos", style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
             Text("${lista.size} guardados", style = MaterialTheme.typography.bodySmall, color = Neutro.t400)
         }
         items(lista, key = { it.negocio.id }) { r ->
@@ -325,7 +370,6 @@ private fun FavoritosContenido(
                 resumen = r, abierto = abierto(r), esFavorito = true,
                 onAbrir = { onAbrir(r.negocio.id) },
                 onFavorito = { onFavorito(r.negocio.id) },
-                onMensaje = { onMensaje(r.negocio) },
                 onLlamar = { onLlamar(r.negocio) }
             )
         }
