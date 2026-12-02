@@ -184,7 +184,7 @@ private fun ExplorarContenido(
         item {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                    .degradadoCalido().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 56.dp)
+                    .degradadoCalido().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = if (usuario == null) 56.dp else 20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -210,35 +210,29 @@ private fun ExplorarContenido(
                 BarraBusqueda(estado.texto, { estado.texto = it }, estado.filtrosActivos, onFiltros)
             }
         }
-        item {
-            // Tarjeta que monta sobre la cabecera: invitación a publicar (invitado) o mensaje de confianza
+        // La tarjeta que monta sobre la cabecera es solo la invitación a publicar para invitados
+        if (usuario == null) item {
             Row(
                 lado.solapar(36.dp).fillMaxWidth().shadow(8.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
                     .background(Blanco).padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
+                    Text("¿Tienes un oficio?", style = MaterialTheme.typography.titleLarge, color = Neutro.t500)
                     Text(
-                        if (usuario == null) "¿Tienes un oficio?" else "Trato directo",
-                        style = MaterialTheme.typography.titleLarge, color = Neutro.t500
-                    )
-                    Text(
-                        if (usuario == null) "Publica tus servicios gratis y consigue clientes en tu colonia."
-                        else "Sin comisiones: hablas directo con cada negocio de Jiquilpan.",
+                        "Publica tus servicios gratis y consigue clientes en tu colonia.",
                         style = MaterialTheme.typography.bodySmall, color = Neutro.t400
                     )
-                    if (usuario == null) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            "Ofrecer servicio", style = MaterialTheme.typography.labelMedium, color = Blanco,
-                            modifier = Modifier.clip(CircleShape).background(Pizarra.t500).clickable(role = Role.Button, onClick = onOfrecerServicio)
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        )
-                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Ofrecer servicio", style = MaterialTheme.typography.labelMedium, color = Blanco,
+                        modifier = Modifier.clip(CircleShape).background(Pizarra.t500).clickable(role = Role.Button, onClick = onOfrecerServicio)
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    )
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.size(64.dp).clip(CircleShape).degradadoCalido(), contentAlignment = Alignment.Center) {
-                    Icono(if (usuario == null) Res.drawable.ic_herramienta else Res.drawable.ic_verificado, null, Blanco, Modifier.size(30.dp))
+                    Icono(Res.drawable.ic_herramienta, null, Blanco, Modifier.size(30.dp))
                 }
             }
         }
