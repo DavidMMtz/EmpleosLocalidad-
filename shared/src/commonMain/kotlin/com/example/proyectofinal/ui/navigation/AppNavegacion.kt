@@ -28,7 +28,9 @@ import com.example.proyectofinal.ui.components.EstadoVacio
 import com.example.proyectofinal.ui.components.Icono
 import com.example.proyectofinal.ui.components.PestanaCliente
 import com.example.proyectofinal.ui.components.PestanaNegocio
+import com.example.proyectofinal.ui.screens.AccesoScreen
 import com.example.proyectofinal.ui.screens.AjustesScreen
+import com.example.proyectofinal.ui.screens.BienvenidaScreen
 import com.example.proyectofinal.ui.screens.DetalleNegocioScreen
 import com.example.proyectofinal.ui.screens.ExplorarEstado
 import com.example.proyectofinal.ui.screens.FormularioServicioEstado
@@ -51,7 +53,7 @@ import com.example.proyectofinal.ui.screens.TEXTO_TERMINOS
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 /** Decide qué pantalla dibujar según el tope de la pila del [Navegador]. */
@@ -63,6 +65,7 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
     var pestanaNegocio by remember { mutableStateOf(PestanaNegocio.PANEL) }
     var mensajeNegocio by remember { mutableStateOf<String?>(null) }
     var versionDetalle by remember { mutableStateOf(0) }
+    var rutaA by remember { mutableStateOf<String?>(null) }
     var verTerminos by remember { mutableStateOf(false) }
 
     fun entrarComo(rolCliente: Boolean) {
@@ -75,10 +78,15 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
         }
     }
 
-    fun cerrarSesion() {
+    /** La app arranca y se queda como invitado en Explorar; el login es opcional (Ajustes, avatar, favoritos). */
+    fun entrarComoInvitado() {
         sesion.entrar(null)
+        entrarComo(rolCliente = true)
+    }
+
+    fun cerrarSesion() {
         explorar.coloniaPreferida = null
-        navegador.reiniciarEn(Pantalla.SelectorRol)
+        entrarComoInvitado()
     }
 
     /** Ajustes es igual para clientes y negocios; solo cambia "Mi colonia" y el banner. */
@@ -98,14 +106,20 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
     }
 
     when (val p = navegador.actual) {
-        Pantalla.Splash -> SplashScreen(onTerminar = { navegador.reiniciarEn(Pantalla.SelectorRol) })
+        Pantalla.Splash -> SplashScreen(onTerminar = { navegador.reiniciarEn(Pantalla.Bienvenida) })
+
+        Pantalla.Bienvenida -> BienvenidaScreen(onTerminar = { navegador.reiniciarEn(Pantalla.Acceso) })
+
+        Pantalla.Acceso -> AccesoScreen(
+            onIniciarSesion = { navegador.ir(Pantalla.Login(Rol.CLIENTE)) },
+            onCrearCuenta = { navegador.ir(Pantalla.RegistroCliente) },
+            onNegocio = { navegador.ir(Pantalla.Login(Rol.NEGOCIO)) },
+            onInvitado = { entrarComoInvitado() }
+        )
 
         Pantalla.SelectorRol -> SelectorRolScreen(
             onElegirRol = { navegador.ir(Pantalla.Login(it)) },
-            onInvitado = {
-                sesion.entrar(null)
-                entrarComo(rolCliente = true)
-            }
+            onInvitado = { entrarComoInvitado() }
         )
 
         is Pantalla.Login -> {
@@ -119,6 +133,10 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
                 },
                 onRegistro = {
                     navegador.ir(if (p.rol == Rol.CLIENTE) Pantalla.RegistroCliente else Pantalla.RegistroNegocio)
+                },
+                onCambiarRol = {
+                    navegador.volver()
+                    navegador.ir(Pantalla.Login(if (p.rol == Rol.CLIENTE) Rol.NEGOCIO else Rol.CLIENTE))
                 }
             )
         }
@@ -174,6 +192,8 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
             onOfrecerServicio = { navegador.ir(Pantalla.RegistroNegocio) },
             onCerrarSesion = { cerrarSesion() },
             onElegirColonia = { navegador.ir(Pantalla.PermisoUbicacion(primeraVez = false)) },
+            rutaA = rutaA,
+            onRutaConsumida = { rutaA = null },
             ajustes = ajustes
         )
 
@@ -246,6 +266,12 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
                 esFavorito = p.idNegocio in sesion.favoritos,
                 onVolver = { navegador.volver() },
                 onFavorito = { sesion.alternarFavorito(p.idNegocio) },
+                // El dueño llega al detalle desde su panel, sin pestaña Mapa: ahí se queda con Google Maps
+                onComoLlegar = if (sesion.usuario?.rol == Rol.NEGOCIO) null else ({
+                    rutaA = p.idNegocio
+                    pestana = PestanaCliente.MAPA
+                    navegador.reiniciarEn(Pantalla.Principal)
+                }),
                 onResena = { estrellas, comentario ->
                     when (val r = container.resenas(p.idNegocio, sesion.usuario, estrellas, comentario)) {
                         is Resultado.Exito -> { versionDetalle++; null }
@@ -284,7 +310,7 @@ fun AppNavegacion(navegador: Navegador, container: AppContainer) {
     if (verTerminos) {
         AlertDialog(
             onDismissRequest = { verTerminos = false },
-            confirmButton = { TextButton(onClick = { verTerminos = false }) { Text("Entendido", color = Terracota.t600) } },
+            confirmButton = { TextButton(onClick = { verTerminos = false }) { Text("Entendido", color = Pizarra.t600) } },
             title = { Text("Términos y convivencia vecinal", style = MaterialTheme.typography.titleLarge) },
             text = { Text(TEXTO_TERMINOS, style = MaterialTheme.typography.bodyMedium) },
             containerColor = Blanco

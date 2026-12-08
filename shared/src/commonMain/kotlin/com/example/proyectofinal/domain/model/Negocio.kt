@@ -20,5 +20,7 @@ data class Negocio(
     val fotos: List<String>,
     val horarios: List<Horario>,
     val idDueno: String,
-    val colonia: String = ""
+    val colonia: String = "",
+    val latitud: Double? = null,
+    val longitud: Double? = null
 )

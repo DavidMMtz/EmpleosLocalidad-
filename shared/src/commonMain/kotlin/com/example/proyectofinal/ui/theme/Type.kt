@@ -23,7 +23,7 @@ fun nunito(): FontFamily = FontFamily(
 )
 
 /**
- * Escala tipográfica 28 / 22 / 17 / 15 / 13 / 11.
+ * Escala tipográfica 28 / 22 / 17 / 16 / 15 / 14 / 13 / 12 (mínimo 12 sp).
  * Los títulos usan ExtraBold con interlineado corto; el texto corrido, Regular con 1.45.
  */
 @Composable
@@ -35,11 +35,11 @@ fun tipografiaOficios(): Typography {
         titleLarge = TextStyle(fontFamily = f, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 22.sp),
         titleMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp),
         titleSmall = TextStyle(fontFamily = f, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp),
-        bodyLarge = TextStyle(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
-        bodyMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp),
-        bodySmall = TextStyle(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 11.sp, lineHeight = 15.sp),
+        bodyLarge = TextStyle(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 23.sp),
+        bodyMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+        bodySmall = TextStyle(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
         labelLarge = TextStyle(fontFamily = f, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp),
         labelMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 16.sp),
-        labelSmall = TextStyle(fontFamily = f, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp)
+        labelSmall = TextStyle(fontFamily = f, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp)
     )
 }

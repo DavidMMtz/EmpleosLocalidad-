@@ -1,5 +1,6 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,41 +40,43 @@ import com.example.proyectofinal.ui.theme.Borde
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
 import com.example.proyectofinal.ui.theme.Oliva
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
+import com.example.proyectofinal.ui.theme.degradadoCalido
 import org.jetbrains.compose.resources.DrawableResource
 import proyectofinal.shared.generated.resources.*
 
 /** Selector de rol (boceto 01): cliente, negocio o explorar como invitado. */
 @Composable
 fun SelectorRolScreen(onElegirRol: (Rol) -> Unit, onInvitado: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().background(Crema).safeDrawingPadding()
-            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Terracota.t500),
-                contentAlignment = Alignment.Center
-            ) { Icono(Res.drawable.ic_herramienta, null, Blanco, Modifier.size(22.dp)) }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Oficios Jiquilpan", style = MaterialTheme.typography.titleMedium, color = Neutro.t500)
-                Text("Jiquilpan, Mich.", style = MaterialTheme.typography.bodySmall, color = Neutro.t400)
+    Column(Modifier.fillMaxSize().background(Crema).verticalScroll(rememberScrollState())) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .degradadoCalido().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(Blanco),
+                    contentAlignment = Alignment.Center
+                ) { Icono(Res.drawable.ic_herramienta, null, Pizarra.t500, Modifier.size(22.dp)) }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Oficios Jiquilpan", style = MaterialTheme.typography.titleMedium, color = Blanco)
+                    Text("Jiquilpan, Mich.", style = MaterialTheme.typography.bodySmall, color = Pizarra.t100)
+                }
+                Etiqueta("Comunidad activa", Blanco.copy(alpha = 0.22f), Blanco, Res.drawable.ic_check)
             }
-            Etiqueta("Comunidad activa", Oliva.t100, Oliva.t700, Res.drawable.ic_check)
+            Spacer(Modifier.height(28.dp))
+            Text("Bienvenida vecinal", style = MaterialTheme.typography.bodyLarge, color = Pizarra.t100)
+            Text("¿Cómo deseas participar hoy?", style = MaterialTheme.typography.displaySmall, color = Blanco)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Elige tu perfil para personalizar tu experiencia y conectar con tu barrio.",
+                style = MaterialTheme.typography.bodyMedium, color = Pizarra.t100
+            )
+            Spacer(Modifier.height(12.dp))
         }
 
-        Spacer(Modifier.height(28.dp))
-        Etiqueta("Bienvenida vecinal", Terracota.t100, Terracota.t700)
-        Spacer(Modifier.height(10.dp))
-        Text("¿Cómo deseas participar hoy?", style = MaterialTheme.typography.displaySmall, color = Neutro.t500)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Elige tu perfil para personalizar tu experiencia y conectar con tu barrio.",
-            style = MaterialTheme.typography.bodyLarge, color = Neutro.t400
-        )
-
-        Spacer(Modifier.height(24.dp))
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 20.dp).navigationBarsPadding()) {
         TarjetaRol(
             publico = "Para vecinos y familias",
             colorPublico = Oliva.t100, tintaPublico = Oliva.t700,
@@ -86,7 +90,7 @@ fun SelectorRolScreen(onElegirRol: (Rol) -> Unit, onInvitado: () -> Unit) {
         Spacer(Modifier.height(14.dp))
         TarjetaRol(
             publico = "Para artesanos y oficios",
-            colorPublico = Terracota.t100, tintaPublico = Terracota.t700,
+            colorPublico = Pizarra.t100, tintaPublico = Pizarra.t700,
             icono = Res.drawable.ic_herramienta,
             titulo = "Tengo un negocio u oficio",
             descripcion = "Publica tus servicios, muestra fotos de tu trabajo y haz crecer tu clientela sin intermediarios.",
@@ -97,11 +101,11 @@ fun SelectorRolScreen(onElegirRol: (Rol) -> Unit, onInvitado: () -> Unit) {
 
         Spacer(Modifier.height(14.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Terracota.t50).padding(14.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Pizarra.t50).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(32.dp).clip(CircleShape).background(Terracota.t100), contentAlignment = Alignment.Center) {
-                Icono(Res.drawable.ic_ubicacion, null, Terracota.t600, Modifier.size(18.dp))
+            Box(Modifier.size(32.dp).clip(CircleShape).background(Pizarra.t100), contentAlignment = Alignment.Center) {
+                Icono(Res.drawable.ic_ubicacion, null, Pizarra.t600, Modifier.size(18.dp))
             }
             Spacer(Modifier.width(10.dp))
             Column {
@@ -112,13 +116,13 @@ fun SelectorRolScreen(onElegirRol: (Rol) -> Unit, onInvitado: () -> Unit) {
 
         Spacer(Modifier.height(20.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onInvitado).padding(vertical = 12.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClick = onInvitado).padding(vertical = 12.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icono(Res.drawable.ic_explorar, null, Terracota.t600, Modifier.size(18.dp))
+            Icono(Res.drawable.ic_explorar, null, Pizarra.t600, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Explorar como invitado", style = MaterialTheme.typography.labelLarge, color = Terracota.t600)
+            Text("Explorar como invitado", style = MaterialTheme.typography.labelLarge, color = Pizarra.t600)
         }
         Text(
             "Descubre oficios y catálogos locales sin registrarte aún.",
@@ -126,6 +130,7 @@ fun SelectorRolScreen(onElegirRol: (Rol) -> Unit, onInvitado: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
+    }
     }
 }
 
@@ -146,7 +151,7 @@ private fun TarjetaRol(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         color = Blanco,
-        border = BorderStroke(1.dp, Borde),
+        shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp)) {
@@ -167,11 +172,11 @@ private fun TarjetaRol(
             }
             Spacer(Modifier.height(14.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Neutro.t50).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().clip(CircleShape).background(Pizarra.t500).padding(horizontal = 18.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(accion, style = MaterialTheme.typography.labelLarge, color = Neutro.t500, modifier = Modifier.weight(1f))
-                Icono(Res.drawable.ic_adelante, null, Neutro.t500, Modifier.size(18.dp))
+                Text(accion, style = MaterialTheme.typography.labelLarge, color = Blanco, modifier = Modifier.weight(1f))
+                Icono(Res.drawable.ic_adelante, null, Blanco, Modifier.size(18.dp))
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.example.proyectofinal.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +39,7 @@ import com.example.proyectofinal.ui.components.OpcionPastilla
 import com.example.proyectofinal.ui.theme.Blanco
 import com.example.proyectofinal.ui.theme.Crema
 import com.example.proyectofinal.ui.theme.Neutro
-import com.example.proyectofinal.ui.theme.Terracota
+import com.example.proyectofinal.ui.theme.Pizarra
 import proyectofinal.shared.generated.resources.*
 
 /**
@@ -60,9 +61,9 @@ fun PermisoUbicacionScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(Modifier.size(120.dp).clip(CircleShape).background(Terracota.t100), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(120.dp).clip(CircleShape).background(Pizarra.t100), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(76.dp).clip(RoundedCornerShape(22.dp)).background(Blanco), contentAlignment = Alignment.Center) {
-                    Icono(Res.drawable.ic_ubicacion, null, Terracota.t500, Modifier.size(38.dp))
+                    Icono(Res.drawable.ic_ubicacion, null, Pizarra.t500, Modifier.size(38.dp))
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -98,7 +99,7 @@ fun PermisoUbicacionScreen(
             Text(
                 "Ahora no", style = MaterialTheme.typography.labelLarge, color = Neutro.t400,
                 modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(8.dp))
-                    .clickable { onElegir(null) }.padding(horizontal = 16.dp, vertical = 12.dp)
+                    .clickable(role = Role.Button) { onElegir(null) }.padding(horizontal = 16.dp, vertical = 12.dp)
             )
         }
     }
